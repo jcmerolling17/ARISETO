@@ -9,7 +9,7 @@
  * phone then downloads the new files into a new cache, the app offers "Reload", and the
  * old cache is deleted when the new version takes over.
  */
-const VERSION = 7;
+const VERSION = 9;
 const SHELL_CACHE = `ariseto-shell-v${VERSION}`;
 const FONT_CACHE = 'ariseto-fonts';
 const SYNC_TAG = 'ariseto-sync';
