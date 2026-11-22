@@ -3620,6 +3620,38 @@ body.is-wide .view--admin-login .brand {
   color: var(--text-strong);
 }
 
+/* ---------- Yield Estimation demo ---------- */
+
+.yield-demo-open {
+  margin-top: var(--space-3);
+}
+
+.demo-banner {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #f0d58a;
+  border-radius: var(--radius-sm);
+  background: #fff8e1;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: #6b4e00;
+}
+
+.demo-banner:focus {
+  outline: none;
+}
+
+.yield-demo-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+}
+
+.yield-demo-back svg {
+  width: 18px;
+  height: 18px;
+}
+
 /* ---------- Date and time fields match the other inputs (iPhone Safari) ---------- */
 
 /* Safari draws its own pill for date and time inputs, ignoring the .input box, and centers
