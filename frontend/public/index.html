@@ -2407,18 +2407,67 @@
             </a>
             <div class="app-header__text">
               <h1 id="yield-title" class="app-header__title" tabindex="-1" data-route-focus>Yield Estimation</h1>
+              <p class="app-header__subtitle" data-demo-only hidden>Track your expected harvest.</p>
             </div>
+            <span class="demo-badge" data-demo-only hidden>Demo data</span>
           </div>
+          <label class="field-picker" data-demo-only hidden>
+            <span class="field-picker__label">Field</span>
+            <select class="field-picker__select" data-yield-field></select>
+          </label>
         </header>
 
         <div class="app-body">
-          <div class="app-empty">
+          <div class="app-empty" data-yield-default>
             <svg aria-hidden="true"><use href="#icon-chart"/></svg>
             <p>Yield estimation isn't available yet. It needs past harvest records to learn from.</p>
+            <button type="button" class="btn btn--outline btn--rounded yield-demo-open" data-demo-open>See a demo with sample data</button>
+          </div>
+
+          <!-- Demo: the pre-Phase-14 design with sample data (js/data/sample-*.js); no API calls. -->
+          <div class="app-stack" data-yield-demo hidden>
+            <p class="demo-banner" role="note" tabindex="-1" data-demo-banner>Demo only: sample figures, not a prediction for your farm.</p>
+            <button type="button" class="link-plain yield-demo-back" data-demo-back>
+              <svg aria-hidden="true"><use href="#icon-back"/></svg>Back
+            </button>
+
+            <section class="summary-card yield-card" aria-labelledby="yield-total-label">
+              <p class="yield-card__label" id="yield-total-label">
+                <svg aria-hidden="true"><use href="#icon-seeds"/></svg>Estimated Yield
+              </p>
+              <p class="yield-card__total"><span data-total></span> <span class="yield-card__unit">tons</span></p>
+              <dl class="stat-grid">
+                <div class="stat"><dt>Yield per hectare</dt><dd data-per-ha></dd></div>
+                <div class="stat"><dt>Expected value</dt><dd data-expected-value></dd></div>
+              </dl>
+              <p class="yield-card__meta" data-estimated-at></p>
+            </section>
+
+            <section aria-labelledby="factors-title">
+              <h2 id="factors-title" class="section-title">Impact Factors</h2>
+              <ul class="factor-grid" data-factors></ul>
+            </section>
+
+            <section class="card" aria-labelledby="history-chart-title">
+              <h2 id="history-chart-title" class="section-title">Estimate history</h2>
+              <p class="muted-note yield-history__note">Estimated total harvest each time the estimate was run.</p>
+              <svg class="history-chart" viewBox="0 0 320 180" role="img" data-history-chart></svg>
+            </section>
           </div>
         </div>
 
         <nav class="bottom-nav" aria-label="Main" data-bottom-nav="yield"></nav>
+
+        <template data-factor-tpl>
+          <li class="factor">
+            <p class="factor__head">
+              <svg class="factor__icon" aria-hidden="true"><use data-icon href=""/></svg>
+              <span class="factor__name" data-name></span>
+            </p>
+            <p class="factor__value" data-value></p>
+            <p class="factor__note" data-note></p>
+          </li>
+        </template>
       </section>
       <!-- Chatbot -->
       <section class="view view--app view--chat" data-view="chatbot" aria-labelledby="chat-title" hidden>
