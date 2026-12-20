@@ -5,6 +5,7 @@ import { sampleYield } from '../data/sample-yield.js';
 import { sampleExpenses } from '../data/sample-expenses.js';
 import { currentCycle, fieldLabel, formatPeso, formatPesoShort } from '../utils/farm.js';
 import { formatShortDate } from '../utils/dates.js';
+import { hasText, t } from '../i18n/i18n.js';
 
 /**
  * Yield Estimation. The module needs past MPMPC harvest records, so the screen says it isn't
@@ -16,19 +17,25 @@ import { formatShortDate } from '../utils/dates.js';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const CHART = { width: 320, height: 180, left: 36, right: 16, top: 24, bottom: 30 };
 
-const SEED_TYPES = { hybrid: 'Hybrid', certified: 'Certified seed', inbred: 'Inbred' };
+// Sample seed types, crop health and soil types, shown through t('yield.seed.…') and the like.
+const SEED_TYPES = ['hybrid', 'certified', 'inbred'];
 const HEALTH = {
-  healthy: { value: 'Healthy', note: 'No pests or disease found', warn: false },
-  leaf_blight: { value: 'Leaf blight', note: 'Early signs found in a scan', warn: true },
+  healthy: { key: 'healthy', warn: false },
+  leaf_blight: { key: 'leafBlight', warn: true },
 };
 
 /** Rain since planting, as mm per week: under 20 is low, over 80 is heavy. */
 function rainLabel(rainfallMm, days) {
-  if (!days) return 'No data yet';
+  if (!days) return t('yield.rain.noData');
   const perWeek = rainfallMm / (days / 7);
-  if (perWeek < 20) return 'Low rain';
-  if (perWeek > 80) return 'Heavy rain';
-  return 'Adequate rain';
+  if (perWeek < 20) return t('yield.rain.low');
+  if (perWeek > 80) return t('yield.rain.heavy');
+  return t('yield.rain.adequate');
+}
+
+/** A sample soil type in the current language ('Loam' when there is no Filipino word). */
+function soilLabel(type) {
+  return hasText(`yield.soil.${type}`) ? t(`yield.soil.${type}`) : type[0].toUpperCase() + type.slice(1);
 }
 
 function formatTons(value) {
@@ -81,12 +88,12 @@ export function mountYieldPage(router) {
       .reduce((sum, e) => sum + e.amount_php, 0);
     const health = HEALTH[f.crop_health] ?? HEALTH.healthy;
     const factors = [
-      { icon: 'icon-seeds', name: 'Seeds', value: `${f.seed_kg} kg`, note: SEED_TYPES[f.seed_type] ?? f.seed_type },
-      { icon: 'icon-fertilizer', name: 'Fertilizer', value: `${f.fertilizer_sacks} sacks`, note: f.fertilizer_sacks ? 'Applied so far' : 'Not applied yet' },
-      { icon: 'icon-weather', name: 'Weather', value: rainLabel(f.rainfall_mm, f.days_after_planting), note: `${f.rainfall_mm} mm since planting` },
-      { icon: 'icon-leaf', name: 'Health', value: health.value, note: health.note, warn: health.warn },
-      { icon: 'icon-soil', name: 'Soil', value: f.soil_type[0].toUpperCase() + f.soil_type.slice(1), note: 'Soil type' },
-      { icon: 'icon-wallet', name: 'Expenses', value: formatPeso(spent), note: 'This season so far' },
+      { icon: 'icon-seeds', name: t('category.Seeds'), value: `${f.seed_kg} kg`, note: SEED_TYPES.includes(f.seed_type) ? t(`yield.seed.${f.seed_type}`) : f.seed_type },
+      { icon: 'icon-fertilizer', name: t('category.Fertilizer'), value: t('yield.sacks', { n: f.fertilizer_sacks }), note: f.fertilizer_sacks ? t('yield.applied') : t('yield.notApplied') },
+      { icon: 'icon-weather', name: t('yield.factor.weather'), value: rainLabel(f.rainfall_mm, f.days_after_planting), note: t('yield.rainSince', { mm: f.rainfall_mm }) },
+      { icon: 'icon-leaf', name: t('yield.factor.health'), value: t(`yield.health.${health.key}`), note: t(`yield.health.${health.key}Note`), warn: health.warn },
+      { icon: 'icon-soil', name: t('yield.factor.soil'), value: soilLabel(f.soil_type), note: t('yield.soilType') },
+      { icon: 'icon-wallet', name: t('report.expenses'), value: formatPeso(spent), note: t('yield.seasonSoFar') },
     ];
     view.querySelector('[data-factors]').replaceChildren(...factors.map((factor) => {
       const item = tpl.cloneNode(true);
@@ -132,7 +139,7 @@ export function mountYieldPage(router) {
       parts.push(svg('text', { x: cx, y: CHART.height - 8, 'text-anchor': anchorFor(i), class: 'history-chart__axis' }, formatShortDate(new Date(r.created_at))));
     });
     chart.replaceChildren(...parts);
-    chart.setAttribute('aria-label', `Sample estimated total harvest: ${rows.map((r) => `${formatShortDate(new Date(r.created_at))}, ${formatTons(r.predicted_total_t)} tons`).join('; ')}`);
+    chart.setAttribute('aria-label', t('yield.chartLabel', { points: rows.map((r) => t('yield.chartPoint', { date: formatShortDate(new Date(r.created_at)), tons: formatTons(r.predicted_total_t) })).join('; ') }));
   }
 
   function render() {
@@ -148,7 +155,12 @@ export function mountYieldPage(router) {
     view.querySelector('[data-total]').textContent = formatTons(estimate.predicted_total_t);
     view.querySelector('[data-per-ha]').textContent = `${estimate.predicted_yield_t_ha.toFixed(1)} t/ha`;
     view.querySelector('[data-expected-value]').textContent = estimate.expected_value_php == null ? '—' : formatPesoShort(estimate.expected_value_php);
-    view.querySelector('[data-estimated-at]').textContent = `Estimated ${formatShortDate(at)}, ${at.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })} · for ${cycle.area_planted_ha} ha of ${cycle.crop_name.toLowerCase()}`;
+    view.querySelector('[data-estimated-at]').textContent = t('yield.estimatedAt', {
+      date: formatShortDate(at),
+      time: at.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' }),
+      ha: cycle.area_planted_ha,
+      crop: cycle.crop_name.toLowerCase(),
+    });
     renderFactors(estimate);
     renderHistory(sampleYield.estimates.filter((e) => e.cycle_id === cycle.cycle_id));
   }

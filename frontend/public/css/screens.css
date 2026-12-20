@@ -3653,6 +3653,93 @@ body.is-wide .view--admin-login .brand {
   color: var(--text-strong);
 }
 
+/* ---------- Language switch (Phase 15) ---------- */
+
+.lang-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 3px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+.lang-switch__btn {
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted, #5f6b63);
+  cursor: pointer;
+}
+
+.lang-switch__btn[aria-pressed="true"] {
+  background: var(--primary-green-dark);
+  color: var(--text-on-dark);
+}
+
+.lang-switch--welcome {
+  align-self: flex-end;
+  margin: 0 0 var(--space-2) auto;
+}
+
+.setting-row--lang {
+  cursor: default;
+}
+
+/* Farm Expenses and Farm Report: the Season and Field pickers each take a full row at every
+   width, in English and Filipino, so labels like "Tag-araw 2026 (ngayon)" show in full. */
+[data-view="expenses"] .picker-row,
+[data-view="farm-report"] .picker-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Profile plot card: the barangay name shows in full. When it and "View details" do not fit
+   on one line, "View details" moves to its own line, and a long name wraps between words. */
+[data-view="profile"] .field-card__foot {
+  flex-wrap: wrap;
+}
+
+[data-view="profile"] .field-card__place {
+  align-items: flex-start;
+  overflow: visible;
+  white-space: normal;
+}
+
+[data-view="profile"] .field-card__place [data-place] {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+}
+
+[data-view="profile"] .field-card__details {
+  margin-left: auto;
+}
+
+/* Add Expense: a category name that wraps ("Bayad sa trabahador") stays centered like the
+   one-line names. */
+[data-view="expense-new"] .crop-option__label {
+  text-align: center;
+}
+
+/* The translation note on Terms and Privacy shows only in Filipino. */
+.legal__lang-note {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--primary-green-light);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+:root:not([lang="fil"]) .legal__lang-note {
+  display: none;
+}
+
 /* ---------- Yield Estimation demo ---------- */
 
 .yield-demo-open {
