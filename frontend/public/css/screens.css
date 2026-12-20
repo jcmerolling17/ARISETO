@@ -746,6 +746,39 @@
   color: var(--text-strong);
 }
 
+/* Manage All Tasks: the filter row wraps instead of scrolling, so "Completed" is never cut
+   off on a 375px iPhone (WebKit drops the end padding of a scrolling flex row). A long field
+   name shortens the Field dropdown rather than pushing the row wider than the screen. */
+[data-view="tasks"] .chip-row {
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 2px 0;
+  overflow: visible;
+}
+
+/* The Field dropdown looks and sizes like the Completed chip: it fits "Field" or the chosen
+   field's name plus the chevron, up to 8.25rem, so all three chips fit on one line at 375px;
+   a longer name ends in "…". Browsers without field-sizing keep the 8.25rem cap. */
+[data-view="tasks"] .chip-row > .chip--select {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 8.25rem;
+}
+
+[data-view="tasks"] .chip--select select {
+  field-sizing: content;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 0 28px 0 var(--space-4);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .task-groups {
   display: flex;
   flex-direction: column;
@@ -3656,6 +3689,87 @@ body.is-wide .view--admin-login .brand {
 
 .setting-row--lang {
   cursor: default;
+}
+
+/* Farm Expenses and Farm Report: the Season and Field pickers each take a full row at every
+   width, in English and Filipino, so labels like "Tag-araw 2026 (ngayon)" show in full. */
+[data-view="expenses"] .picker-row,
+[data-view="farm-report"] .picker-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Profile plot card: the barangay name shows in full. When it and "View details" do not fit
+   on one line, "View details" moves to its own line, and a long name wraps between words. */
+[data-view="profile"] .field-card__foot {
+  flex-wrap: wrap;
+}
+
+[data-view="profile"] .field-card__place {
+  align-items: flex-start;
+  overflow: visible;
+  white-space: normal;
+}
+
+[data-view="profile"] .field-card__place [data-place] {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+}
+
+[data-view="profile"] .field-card__details {
+  margin-left: auto;
+}
+
+/* Add Expense: a category name that wraps ("Bayad sa trabahador") stays centered like the
+   one-line names. */
+[data-view="expense-new"] .crop-option__label {
+  text-align: center;
+}
+
+/* The translation note on Terms and Privacy shows only in Filipino. */
+.legal__lang-note {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--primary-green-light);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+:root:not([lang="fil"]) .legal__lang-note {
+  display: none;
+}
+
+/* ---------- Yield Estimation demo ---------- */
+
+.yield-demo-open {
+  margin-top: var(--space-3);
+}
+
+.demo-banner {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #f0d58a;
+  border-radius: var(--radius-sm);
+  background: #fff8e1;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: #6b4e00;
+}
+
+.demo-banner:focus {
+  outline: none;
+}
+
+.yield-demo-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+}
+
+.yield-demo-back svg {
+  width: 18px;
+  height: 18px;
 }
 
 /* ---------- Date and time fields match the other inputs (iPhone Safari) ---------- */

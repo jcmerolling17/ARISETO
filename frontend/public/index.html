@@ -598,7 +598,7 @@
           <div class="field">
             <label for="setup-field-count" class="field__label" data-i18n="h.number_of_fields">Number of Fields</label>
             <input id="setup-field-count" name="field_count" class="input" type="number" inputmode="numeric"
-                   min="1" step="1" placeholder="e.g. 2" aria-describedby="setup-field-count-error" required>
+                   min="1" step="1" placeholder="e.g. 2" data-i18n-attr="placeholder:h.e_g_2" aria-describedby="setup-field-count-error" required>
             <p id="setup-field-count-error" class="field__error" aria-live="polite"></p>
           </div>
 
@@ -659,7 +659,7 @@
           <div class="field">
             <label for="setup-size" class="field__label" data-i18n="h.size_ha">Size (Ha)</label>
             <input id="setup-size" name="area_ha" class="input" type="number" inputmode="decimal"
-                   min="0" step="any" placeholder="e.g. 1" aria-describedby="setup-size-error" required>
+                   min="0" step="any" placeholder="e.g. 1" data-i18n-attr="placeholder:h.e_g_1" aria-describedby="setup-size-error" required>
             <p id="setup-size-error" class="field__error" aria-live="polite"></p>
           </div>
 
@@ -1456,7 +1456,7 @@
                 </label>
                 <div class="qty-input">
                   <input id="expense-quantity" name="quantity" class="input" type="number" inputmode="decimal"
-                         min="0" step="any" placeholder="e.g. 2" aria-describedby="expense-quantity-error">
+                         min="0" step="any" placeholder="e.g. 2" data-i18n-attr="placeholder:h.e_g_2" aria-describedby="expense-quantity-error">
                   <select name="unit" class="input select qty-input__unit" aria-label="Unit" data-i18n-attr="aria-label:h.unit"></select>
                 </div>
                 <p id="expense-quantity-error" class="field__error" aria-live="polite"></p>
@@ -2019,7 +2019,7 @@
             <div class="field">
               <label for="plot-size" class="field__label" data-i18n="h.size_ha">Size (Ha)</label>
               <input id="plot-size" name="area_ha" class="input" type="number" inputmode="decimal"
-                     min="0" step="any" placeholder="e.g. 1" aria-describedby="plot-size-error" required>
+                     min="0" step="any" placeholder="e.g. 1" data-i18n-attr="placeholder:h.e_g_1" aria-describedby="plot-size-error" required>
               <p id="plot-size-error" class="field__error" aria-live="polite"></p>
             </div>
 
@@ -2038,7 +2038,7 @@
             <div class="field">
               <label for="plot-target" class="field__label" data-i18n="h.target_yield_t_ha_optional">Target Yield (t/ha, optional)</label>
               <input id="plot-target" name="target_yield_t_ha" class="input" type="number" inputmode="decimal"
-                     min="0" step="0.01" placeholder="e.g. 4.5" aria-describedby="plot-target-error">
+                     min="0" step="0.01" placeholder="e.g. 4.5" data-i18n-attr="placeholder:h.e_g_4_5" aria-describedby="plot-target-error">
               <p id="plot-target-error" class="field__error" aria-live="polite"></p>
             </div>
 
@@ -2070,6 +2070,7 @@
           <article class="card legal">
             <h2 id="terms-title" class="legal__title" tabindex="-1" data-route-focus data-i18n="h.terms_conditions">Terms &amp; Conditions</h2>
             <p class="legal__updated"><strong data-i18n="h.last_updated">Last Updated:</strong> <span data-i18n="h.october_28_2026">October 28, 2026</span></p>
+            <p class="legal__lang-note" role="note" data-i18n="legal.langNote">Kung may pagkakaiba sa salin, ang bersyong Ingles ang masusunod.</p>
             <p><span data-i18n="h.welcome_to">Welcome to</span> <strong>ARISETO</strong><span data-i18n="h.a_progressive_web_application_pwa_developed">, a Progressive Web Application (PWA) developed for small-scale farmers and farm owners of the Mindoro Progressive Multi-Purpose Cooperative (MPMPC) in Occidental Mindoro. By registering for or using ARISETO, you agree to these Terms &amp; Conditions.</span></p>
 
             <h3 data-i18n="h.1_account_creation_approval">1. Account Creation &amp; Approval</h3>
@@ -2133,6 +2134,7 @@
           <article class="card legal">
             <h2 id="privacy-policy-title" class="legal__title" tabindex="-1" data-route-focus data-i18n="h.privacy_policy">Privacy Policy</h2>
             <p class="legal__updated"><strong data-i18n="h.last_updated">Last Updated:</strong> <span data-i18n="h.october_28_2026">October 28, 2026</span></p>
+            <p class="legal__lang-note" role="note" data-i18n="legal.langNote">Kung may pagkakaiba sa salin, ang bersyong Ingles ang masusunod.</p>
             <p><span data-i18n="h.ariseto_respects_your_privacy_and_is">ARISETO respects your privacy and is committed to protecting your personal data in accordance with the</span> <strong data-i18n="h.data_privacy_act_of_2012_republic">Data Privacy Act of 2012 (Republic Act No. 10173)</strong> <span data-i18n="h.of_the_philippines">of the Philippines.</span></p>
 
             <h3 data-i18n="h.1_information_we_collect">1. Information We Collect</h3>
@@ -2414,18 +2416,67 @@
             </a>
             <div class="app-header__text">
               <h1 id="yield-title" class="app-header__title" tabindex="-1" data-route-focus data-i18n="h.yield_estimation">Yield Estimation</h1>
+              <p class="app-header__subtitle" data-demo-only hidden data-i18n="yield.subtitle">Track your expected harvest.</p>
             </div>
+            <span class="demo-badge" data-demo-only hidden data-i18n="yield.badge">Demo data</span>
           </div>
+          <label class="field-picker" data-demo-only hidden>
+            <span class="field-picker__label" data-i18n="h.field">Field</span>
+            <select class="field-picker__select" data-yield-field></select>
+          </label>
         </header>
 
         <div class="app-body">
-          <div class="app-empty">
+          <div class="app-empty" data-yield-default>
             <svg aria-hidden="true"><use href="#icon-chart"/></svg>
             <p data-i18n="h.yield_estimation_isn_t_available_yet">Yield estimation isn't available yet. It needs past harvest records to learn from.</p>
+            <button type="button" class="btn btn--outline btn--rounded yield-demo-open" data-demo-open data-i18n="yield.demoOpen">See a demo with sample data</button>
+          </div>
+
+          <!-- Demo: the pre-Phase-14 design with sample data (js/data/sample-*.js); no API calls. -->
+          <div class="app-stack" data-yield-demo hidden>
+            <p class="demo-banner" role="note" tabindex="-1" data-demo-banner data-i18n="yield.banner">Demo only: sample figures, not a prediction for your farm.</p>
+            <button type="button" class="link-plain yield-demo-back" data-demo-back>
+              <svg aria-hidden="true"><use href="#icon-back"/></svg><span data-i18n="h.back">Back</span>
+            </button>
+
+            <section class="summary-card yield-card" aria-labelledby="yield-total-label">
+              <p class="yield-card__label" id="yield-total-label">
+                <svg aria-hidden="true"><use href="#icon-seeds"/></svg><span data-i18n="yield.estimatedYield">Estimated Yield</span>
+              </p>
+              <p class="yield-card__total"><span data-total></span> <span class="yield-card__unit" data-i18n="yield.tons">tons</span></p>
+              <dl class="stat-grid">
+                <div class="stat"><dt data-i18n="yield.perHectare">Yield per hectare</dt><dd data-per-ha></dd></div>
+                <div class="stat"><dt data-i18n="h.expected_value">Expected value</dt><dd data-expected-value></dd></div>
+              </dl>
+              <p class="yield-card__meta" data-estimated-at></p>
+            </section>
+
+            <section aria-labelledby="factors-title">
+              <h2 id="factors-title" class="section-title" data-i18n="yield.factors">Impact Factors</h2>
+              <ul class="factor-grid" data-factors></ul>
+            </section>
+
+            <section class="card" aria-labelledby="history-chart-title">
+              <h2 id="history-chart-title" class="section-title" data-i18n="yield.history">Estimate history</h2>
+              <p class="muted-note yield-history__note" data-i18n="yield.historyNote">Estimated total harvest each time the estimate was run.</p>
+              <svg class="history-chart" viewBox="0 0 320 180" role="img" data-history-chart></svg>
+            </section>
           </div>
         </div>
 
         <nav class="bottom-nav" aria-label="Main" data-bottom-nav="yield" data-i18n-attr="aria-label:h.main"></nav>
+
+        <template data-factor-tpl>
+          <li class="factor">
+            <p class="factor__head">
+              <svg class="factor__icon" aria-hidden="true"><use data-icon href=""/></svg>
+              <span class="factor__name" data-name></span>
+            </p>
+            <p class="factor__value" data-value></p>
+            <p class="factor__note" data-note></p>
+          </li>
+        </template>
       </section>
       <!-- Chatbot -->
       <section class="view view--app view--chat" data-view="chatbot" aria-labelledby="chat-title" hidden>
@@ -2766,5 +2817,5 @@
   <noscript>
     <p class="noscript" data-i18n="h.ariseto_needs_javascript_enabled_to_sign">ARISETO needs JavaScript enabled to sign you in.</p>
   </noscript>
-/body>
+</body>
 </html>

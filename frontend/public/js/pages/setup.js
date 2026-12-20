@@ -167,7 +167,7 @@ function mountStart(router) {
         name = firstName;
         rememberUser({ first_name: firstName });
       }
-      greetingEl.textContent = t('setup.greeting', { name: name || t('setup.there') });
+      greetingEl.textContent = name ? t('setup.greeting', { name }) : t('setup.greetingNoName');
     },
   });
 }

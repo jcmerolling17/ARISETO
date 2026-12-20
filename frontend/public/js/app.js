@@ -16,6 +16,7 @@ import { mountWeatherPage } from './pages/weather.js';
 import { mountDiseasePages } from './pages/disease.js';
 import { mountChatbotPage } from './pages/chatbot.js';
 import { mountFarmReportPage } from './pages/farm-report.js';
+import { mountYieldPage } from './pages/yield.js';
 import { mountAdminPages } from './pages/admin.js';
 import { ADMIN_ROUTES, redirectForRole } from './utils/session.js';
 import { loadJSON } from './utils/store.js';
@@ -162,6 +163,7 @@ function bootstrap() {
   mountDiseasePages(router);
   mountChatbotPage(router);
   mountFarmReportPage(router);
+  mountYieldPage(router);
   mountAdminPages(router);
   router.start();
   // A new language redraws the screen on show; others pick it up when they open.
