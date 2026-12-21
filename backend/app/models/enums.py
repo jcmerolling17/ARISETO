@@ -144,6 +144,23 @@ class NotificationType(enum.StrEnum):
     GROWTH_STAGE = "growth_stage"
     YIELD_UPDATE = "yield_update"
     DISEASE_DETECTED = "disease_detected"
+    # Farm members (Phase 17B): an invitation to the invited member, the answer to the
+    # owner who sent it, and a notice to a member an owner removed.
+    FARM_INVITATION = "farm_invitation"
+    INVITATION_ACCEPTED = "invitation_accepted"
+    INVITATION_DECLINED = "invitation_declined"
+    FARM_REMOVED = "farm_removed"
+
+
+class InvitationStatus(enum.StrEnum):
+    """FARM_INVITATION.status (Phase 17B). A pending invitation past expires_at is stored as
+    expired the next time invitations are read or changed."""
+
+    PENDING = "pending"
+    ACCEPTED = "accepted"
+    DECLINED = "declined"
+    CANCELLED = "cancelled"
+    EXPIRED = "expired"
 
 
 class PathogenType(enum.StrEnum):
@@ -213,3 +230,4 @@ treatment_type = pg_enum(TreatmentType, "treatment_type")
 result_status = pg_enum(ResultStatus, "result_status")
 chat_sender = pg_enum(ChatSender, "chat_sender")
 past_harvest_source = pg_enum(PastHarvestSource, "past_harvest_source")
+invitation_status = pg_enum(InvitationStatus, "invitation_status")

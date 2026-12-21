@@ -67,6 +67,8 @@ def test_lists_own_notifications_newest_first(
         "farm_id": None,
         "created_at": "2026-11-03T06:01:00Z",
         "read_at": None,
+        "farm_name": None,
+        "invitation": None,
     }
 
 

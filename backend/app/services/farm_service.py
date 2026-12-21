@@ -267,7 +267,10 @@ def list_farms(db: Session, user: User) -> list[FarmSummary]:
         .join(Barangay, Barangay.barangay_id == Farm.barangay_id)
         .where(FarmAssignment.user_id == user.user_id)
         .order_by(Farm.farm_id)
-    )
+    ).all()
+    from app.services.member_service import owner_names  # member_service imports this module
+
+    owners = owner_names(db, [farm.farm_id for farm, _, _ in rows])
     return [
         FarmSummary(
             farm_id=farm.farm_id,
@@ -279,6 +282,7 @@ def list_farms(db: Session, user: User) -> list[FarmSummary]:
             longitude=farm.longitude,
             total_area_ha=farm.total_area_ha,
             role_on_farm=role,
+            owner_names=owners[farm.farm_id],
         )
         for farm, barangay, role in rows
     ]

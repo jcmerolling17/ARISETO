@@ -16,6 +16,8 @@ import {
   bindLiveErrorClearing,
 } from '../utils/form.js';
 import { addOptions, messages, t } from '../i18n/i18n.js';
+import { pickCurrentFarm } from '../utils/saved-farm.js';
+import { roleLabel } from '../utils/roles.js';
 import { categoryLabel } from '../data/farm-options.js';
 
 const PAGE_SIZE = 5;
@@ -35,15 +37,24 @@ export function showSeasonNext(season) {
 }
 
 /**
- * The member's first farm (GET /farms, oldest first) and its fields with their current
- * cycles (GET /farms/{farm_id}/fields); farm is null before farm setup. answers holds both
- * responses, so a screen can show the offline banner when they came from the phone.
+ * The member's current farm (the one chosen on Profile, or the first; GET /farms) and its
+ * fields with their current cycles (GET /farms/{farm_id}/fields); farm is null before farm
+ * setup. farmCount is how many farms the member is on. answers holds both responses, so a
+ * screen can show the offline banner when they came from the phone.
  */
-export async function loadFirstFarm() {
+export async function loadCurrentFarm() {
   const list = await farms.list();
-  const farm = Array.isArray(list) ? list[0] ?? null : null;
+  const farm = pickCurrentFarm(list);
   const fields = farm ? (await farms.fields(farm.farm_id)) ?? [] : [];
-  return { farm, fields, answers: [list, fields] };
+  return { farm, fields, farmCount: Array.isArray(list) ? list.length : 0, answers: [list, fields] };
+}
+
+/** "{farm} · {role}" under a screen's title, shown only to a member on two or more farms. */
+export function showFarmChip(view, farm, farmCount) {
+  const chip = view.querySelector('[data-farm-chip]');
+  if (!chip) return;
+  chip.hidden = !farm || farmCount < 2;
+  if (farm) chip.textContent = t('members.farmRole', { farm: farm.farm_name, role: roleLabel(farm.role_on_farm) });
 }
 
 /** The message for a failed load: offline without a saved answer says so. */
@@ -138,14 +149,26 @@ function mountExpenses(router) {
 
   function renderTotals(summary) {
     const total = (name) => view.querySelector(`[data-total="${name}"]`);
+    // A member who is not an owner sees only the expenses they recorded, and no farm income
+    // or net profit (Phase 17B).
+    const ownOnly = Boolean(summary.own_only);
+    view.querySelectorAll('[data-farm-total]').forEach((el) => { el.hidden = ownOnly; });
+    view.querySelector('[data-own-note]').hidden = !ownOnly;
+    view.querySelector('[data-donut-net]').hidden = ownOnly;
+    view.querySelector('[data-donut-total]').hidden = !ownOnly;
+    view.querySelector('[data-all-pill]').hidden = ownOnly;
     total('expense').textContent = formatPeso(summary.total_expenses_php);
-    total('income').textContent = formatPeso(summary.gross_income_php);
-    total('net').textContent = formatPeso(summary.net_profit_php);
-    total('net').classList.toggle('is-negative', summary.net_profit_php < 0);
-    const isCurrent = filters.seasonKey === seasonForDate(philippineToday()).key;
-    view.querySelector('[data-net-note]').textContent =
-      isCurrent && summary.gross_income_php === 0 ? MESSAGES.noIncomeYet : '';
-    view.querySelector('[data-donut-value]').textContent = formatPeso(summary.net_profit_php);
+    if (ownOnly) {
+      view.querySelector('[data-donut-value]').textContent = formatPeso(summary.total_expenses_php);
+    } else {
+      total('income').textContent = formatPeso(summary.gross_income_php);
+      total('net').textContent = formatPeso(summary.net_profit_php);
+      total('net').classList.toggle('is-negative', summary.net_profit_php < 0);
+      const isCurrent = filters.seasonKey === seasonForDate(philippineToday()).key;
+      view.querySelector('[data-net-note]').textContent =
+        isCurrent && summary.gross_income_php === 0 ? MESSAGES.noIncomeYet : '';
+      view.querySelector('[data-donut-value]').textContent = formatPeso(summary.net_profit_php);
+    }
 
     // With "All fields", whole-farm expenses also get their own line.
     const wholeFarm = view.querySelector('[data-whole-farm]');
@@ -300,11 +323,12 @@ function mountExpenses(router) {
     setStatus(view, '');
     view.querySelector('[data-empty]').hidden = true;
     try {
-      const loaded = await loadFirstFarm();
+      const loaded = await loadCurrentFarm();
       if (id !== requestId) return;
       farm = loaded.farm;
       farmAnswers = loaded.answers;
       showOfflineBanner(view, ...farmAnswers);
+      showFarmChip(view, farm, loaded.farmCount);
       const hasFields = Boolean(farm) && loaded.fields.length > 0;
       view.querySelector('.picker-row').hidden = !hasFields;
       recordHarvest.hidden = farm?.role_on_farm !== 'owner';
@@ -584,7 +608,7 @@ function mountExpenseForm(router) {
       date.max = date.value;
       unit.value = 'kg';
       try {
-        const [loaded] = await Promise.all([loadFirstFarm(), renderCategories()]);
+        const [loaded] = await Promise.all([loadCurrentFarm(), renderCategories()]);
         farm = loaded.farm;
         fields = loaded.fields;
         // Plots: each field's current crop cycle, plus the whole farm.

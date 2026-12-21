@@ -105,7 +105,8 @@ class FieldSummary(BaseModel):
 class FarmSummary(BaseModel):
     """GET /farms item: a farm the caller owns or works on, with their role on it.
     barangay_name and municipality come from BARANGAY, so the app can name the place its
-    weather is for (the barangay center)."""
+    weather is for (the barangay center). owner_names are the farm's owners (Phase 17B), so a
+    worker's Profile can name them; empty for a farm with no owner."""
 
     farm_id: int
     farm_name: str
@@ -116,3 +117,4 @@ class FarmSummary(BaseModel):
     longitude: float
     total_area_ha: float
     role_on_farm: FarmRole
+    owner_names: list[str] = []

@@ -543,9 +543,25 @@
         </div>
 
         <div class="stack setup-actions">
-          <a href="#/setup-farm" class="btn btn--gradient btn--block btn--rounded" data-i18n="h.get_started">Get started</a>
-          <button type="button" class="btn btn--social btn--block btn--rounded btn--center" data-go-home>
-            <svg class="btn__icon" aria-hidden="true"><use href="#icon-clock"/></svg>
+          <p class="setup-choice__label" data-i18n="members.chooseOne">Choose one to start</p>
+          <a href="#/setup-farm" class="setup-choice" data-choice="own">
+            <svg class="setup-choice__icon" aria-hidden="true"><use href="#icon-home"/></svg>
+            <span class="setup-choice__text">
+              <span class="setup-choice__title" data-i18n="members.ownChoice">I own or manage a farm</span>
+              <span class="setup-choice__hint" data-i18n="members.ownHint">Set up your farm and its fields.</span>
+            </span>
+            <svg class="setup-choice__chevron" aria-hidden="true"><use href="#icon-chevron-right"/></svg>
+          </a>
+          <a href="#/join-farm" class="setup-choice" data-choice="work">
+            <svg class="setup-choice__icon" aria-hidden="true"><use href="#icon-user"/></svg>
+            <span class="setup-choice__text">
+              <span class="setup-choice__title" data-i18n="members.workChoice">I work on someone's farm</span>
+              <span class="setup-choice__hint" data-i18n="members.workHint">The farm owner adds you with your mobile number.</span>
+            </span>
+            <svg class="setup-choice__chevron" aria-hidden="true"><use href="#icon-chevron-right"/></svg>
+          </a>
+          <button type="button" class="link-plain setup-later" data-go-home>
+            <svg aria-hidden="true"><use href="#icon-clock"/></svg>
             <span data-i18n="h.set_up_later">Set up later</span>
           </button>
         </div>
@@ -918,6 +934,19 @@
         </div>
 
         <div class="home-body">
+          <div class="invites" data-invites hidden></div>
+          <template data-invite-tpl>
+            <section class="invite-card" aria-labelledby="">
+              <h2 class="invite-card__title"><svg aria-hidden="true"><use href="#icon-mail"/></svg><span data-i18n="members.inviteTitle">Farm invitation</span></h2>
+              <p class="invite-card__text" data-text></p>
+              <p class="invite-card__note" data-i18n="members.inviteNote">If you accept, the farm's owners will see your name.</p>
+              <div class="invite-card__actions">
+                <button type="button" class="btn btn--gradient btn--rounded" data-accept data-i18n="members.accept">Accept</button>
+                <button type="button" class="btn btn--outline btn--rounded" data-decline data-i18n="members.decline">Decline</button>
+              </div>
+            </section>
+          </template>
+
           <h2 class="home-section__title" data-i18n="h.quick_actions">Quick Actions</h2>
           <ul class="quick-actions">
             <li><a href="#/scan" class="quick-action">
@@ -960,6 +989,7 @@
             <div class="app-header__text">
               <h1 id="calendar-title" class="app-header__title" tabindex="-1" data-route-focus data-i18n="h.crop_calendar">Crop Calendar</h1>
               <p class="app-header__subtitle" data-i18n="h.manage_your_farm_tasks_and_timelines">Manage your farm tasks and timelines.</p>
+              <p class="farm-chip" data-farm-chip hidden></p>
             </div>
           </div>
           <label class="field-picker">
@@ -1269,6 +1299,7 @@
             <div class="app-header__text">
               <h1 id="expenses-title" class="app-header__title" tabindex="-1" data-route-focus data-i18n="h.farm_expense_tracker">Farm Expense Tracker</h1>
               <p class="app-header__subtitle" data-i18n="h.monitor_your_farm_s_budget_and">Monitor your farm’s budget and spending.</p>
+              <p class="farm-chip" data-farm-chip hidden></p>
             </div>
           </div>
           <div class="picker-row">
@@ -1299,16 +1330,17 @@
                 <p class="money-card__label"><svg class="money-card__icon money-card__icon--down" aria-hidden="true"><use href="#icon-trend-down"/></svg><span data-i18n="h.total_expense">Total expense</span></p>
                 <p class="money-card__value" data-total="expense"></p>
               </div>
-              <div class="money-card">
+              <div class="money-card" data-farm-total>
                 <p class="money-card__label"><svg class="money-card__icon" aria-hidden="true"><use href="#icon-trend-up"/></svg><span data-i18n="h.total_income">Total income</span></p>
                 <p class="money-card__value" data-total="income"></p>
               </div>
-              <div class="money-card money-card--wide">
+              <div class="money-card money-card--wide" data-farm-total>
                 <p class="money-card__label"><svg class="money-card__icon" aria-hidden="true"><use href="#icon-wallet"/></svg><span data-i18n="h.net_profit">Net profit</span></p>
                 <p class="money-card__value money-card__value--lg" data-total="net"></p>
                 <p class="money-card__note" data-net-note></p>
               </div>
             </div>
+            <p class="own-note" data-own-note hidden data-i18n="members.workerExpenses">Only expenses you recorded are shown.</p>
 
             <a href="#/expense-new" class="btn btn--gradient btn--block btn--rounded" data-i18n="h.add_expense">Add Expense</a>
             <a href="#/harvest-new" class="btn btn--outline btn--block btn--rounded" data-record-harvest hidden data-i18n="h.record_harvest">Record Harvest</a>
@@ -1326,13 +1358,14 @@
             <section class="card" aria-labelledby="spend-title">
               <div class="section-head">
                 <h2 id="spend-title" class="section-title" data-i18n="h.spend_distribution">Spend Distribution</h2>
-                <span class="pill-label" data-i18n="h.all_expenses">All expenses</span>
+                <span class="pill-label" data-all-pill data-i18n="h.all_expenses">All expenses</span>
               </div>
               <div class="donut">
                 <svg class="donut__chart" viewBox="0 0 42 42" aria-hidden="true" data-donut></svg>
                 <div class="donut__center">
                   <p class="donut__value" data-donut-value></p>
-                  <p class="donut__label" data-i18n="h.net_profit">Net profit</p>
+                  <p class="donut__label" data-donut-net data-i18n="h.net_profit">Net profit</p>
+                  <p class="donut__label" data-donut-total hidden data-i18n="h.total_expense">Total expense</p>
                 </div>
               </div>
               <ul class="legend" data-legend></ul>
@@ -1626,6 +1659,11 @@
               </span>
               <span class="notice__dot" data-dot aria-hidden="true"></span>
             </button>
+            <div class="notice-actions" data-notice-actions hidden>
+              <p class="notice-actions__status" data-invite-status hidden></p>
+              <button type="button" class="btn btn--gradient btn--rounded" data-accept data-i18n="members.accept">Accept</button>
+              <button type="button" class="btn btn--outline btn--rounded" data-decline data-i18n="members.decline">Decline</button>
+            </div>
           </li>
         </template>
       </section>
@@ -1684,6 +1722,17 @@
                 <svg aria-hidden="true"><use href="#icon-plus"/></svg><span data-i18n="h.add_plot">Add Plot</span>
               </button>
             </div>
+            <div class="farm-card" data-farm-card hidden>
+              <span class="farm-card__icon" aria-hidden="true"><svg><use href="#icon-home"/></svg></span>
+              <div class="farm-card__text">
+                <p class="farm-card__label" data-i18n="members.farm">Farm</p>
+                <p class="farm-card__name" data-farm-name></p>
+                <p class="farm-card__owners" data-farm-owners hidden></p>
+              </div>
+              <button type="button" class="farm-card__switch" data-switch-farm hidden>
+                <svg aria-hidden="true"><use href="#icon-sync"/></svg><span data-i18n="members.switch">Switch farm</span>
+              </button>
+            </div>
             <ul class="field-list" data-plot-list></ul>
             <div class="setting-list" data-farm-report hidden>
               <a href="#/farm-report" class="setting-row">
@@ -1701,6 +1750,22 @@
                 </span>
                 <svg class="setting-row__chevron" aria-hidden="true"><use href="#icon-chevron-right"/></svg>
               </a>
+            </div>
+            <div class="setting-list" data-members-row hidden>
+              <a href="#/farm-members" class="setting-row">
+                <svg class="setting-row__icon" aria-hidden="true"><use href="#icon-user"/></svg>
+                <span class="setting-row__text">
+                  <span class="setting-row__title" data-i18n="members.title">Farm members</span>
+                  <span class="setting-row__hint" data-i18n="members.rowHint">Add or remove people who work on your farm</span>
+                </span>
+                <svg class="setting-row__chevron" aria-hidden="true"><use href="#icon-chevron-right"/></svg>
+              </a>
+            </div>
+            <div class="setting-list" data-leave-row hidden>
+              <button type="button" class="setting-row setting-row--danger" data-leave-farm>
+                <svg class="setting-row__icon" aria-hidden="true"><use href="#icon-user-x"/></svg>
+                <span class="setting-row__text"><span class="setting-row__title" data-i18n="members.leave">Leave this farm</span></span>
+              </button>
             </div>
             <div class="app-empty" data-plots-empty hidden>
               <svg aria-hidden="true"><use href="#icon-pin"/></svg>
@@ -1774,6 +1839,16 @@
 
           <button type="button" class="btn btn--gradient btn--block btn--rounded" data-logout data-i18n="h.log_out">Log Out</button>
         </div>
+
+        <dialog class="admin-dialog" data-switch-dialog aria-labelledby="switch-farm-title">
+          <form method="dialog" class="admin-dialog__body">
+            <h2 id="switch-farm-title" class="admin-dialog__title" data-i18n="members.switch">Switch farm</h2>
+            <div class="farm-options" data-farm-options></div>
+            <div class="admin-dialog__actions admin-dialog__actions--stack">
+              <button type="submit" value="cancel" class="link-plain" data-i18n="h.cancel_and_go_back">Cancel and go back</button>
+            </div>
+          </form>
+        </dialog>
 
         <template data-plot-tpl>
           <li class="field-card">
@@ -2121,6 +2196,7 @@
             </ul>
 
             <p data-i18n="legal.pastHarvests">Past harvests that members enter are used, without names, mobile numbers or member numbers, to train and test ARISETO's yield estimation. They are deleted together with the member's account.</p>
+            <p data-i18n="legal.farmMembers">Farm members: a farm owner can invite other ARISETO members to the farm by mobile number. Nothing is shared until the invited member accepts. Workers see the farm's plots and tasks and the expenses they recorded themselves. Owners see all of the farm's expenses, including who recorded each, and members' names and roles. MPMPC administrators can see each farm's members. You can leave a farm anytime on your Profile.</p>
 
             <div class="legal__actions" data-legal-actions hidden>
               <button type="button" class="btn btn--gradient btn--block btn--rounded" data-legal-accept data-i18n="h.accept">Accept</button>
@@ -2169,6 +2245,7 @@
             </ul>
 
             <p data-i18n="legal.pastHarvests">Past harvests that members enter are used, without names, mobile numbers or member numbers, to train and test ARISETO's yield estimation. They are deleted together with the member's account.</p>
+            <p data-i18n="legal.farmMembers">Farm members: a farm owner can invite other ARISETO members to the farm by mobile number. Nothing is shared until the invited member accepts. Workers see the farm's plots and tasks and the expenses they recorded themselves. Owners see all of the farm's expenses, including who recorded each, and members' names and roles. MPMPC administrators can see each farm's members. You can leave a farm anytime on your Profile.</p>
 
             <h3 data-i18n="h.3_location_data_handling">3. Location Data Handling</h3>
             <p>ARISETO <strong data-i18n="h.does_not">does not</strong> <span data-i18n="h.track_your_real_time_gps_location">track your real-time GPS location. The system uses only the center coordinates of your selected</span> <strong data-i18n="h.barangay_2">barangay</strong> <span data-i18n="h.to_retrieve_localized_weather_forecasts">to retrieve localized weather forecasts.</span></p>
@@ -2621,6 +2698,137 @@
         </dialog>
       </section>
 
+      <!-- Join a farm (Phase 17B): a member who works on someone's farm gives the owner their number -->
+      <section class="view view--app" data-view="join-farm" aria-labelledby="join-farm-title" hidden>
+        <header class="app-header">
+          <div class="app-header__row">
+            <a href="#/setup" class="app-header__back" aria-label="Back" data-i18n-attr="aria-label:h.back">
+              <svg aria-hidden="true"><use href="#icon-back"/></svg>
+            </a>
+            <div class="app-header__text">
+              <h1 id="join-farm-title" class="app-header__title" tabindex="-1" data-route-focus data-i18n="members.joinTitle">Join a farm</h1>
+            </div>
+          </div>
+        </header>
+
+        <div class="app-body">
+          <div class="app-stack">
+            <section class="card join-card">
+              <span class="join-card__icon" aria-hidden="true"><svg><use href="#icon-phone"/></svg></span>
+              <p class="join-card__ask" data-i18n="members.joinAsk">Ask the farm owner to add you in ARISETO with this mobile number:</p>
+              <p class="join-card__mobile" data-own-mobile></p>
+              <p class="join-card__text" data-i18n="members.joinWhen">When they add you, an invitation will appear on your Home screen.</p>
+              <p class="join-card__text" data-i18n="members.joinLater">You can still set up your own farm later.</p>
+            </section>
+            <button type="button" class="btn btn--gradient btn--block btn--rounded" data-go-home data-i18n="members.goHome">Go to Home</button>
+            <a href="#/setup-farm" class="btn btn--outline btn--block btn--rounded" data-i18n="members.setUpOwn">Set up my own farm</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Farm members (Phase 17B; GET /farms/{farm_id}/members): owners only -->
+      <section class="view view--app" data-view="farm-members" aria-labelledby="farm-members-title" hidden>
+        <header class="app-header">
+          <div class="app-header__row">
+            <a href="#/profile" class="app-header__back" aria-label="Back to profile" data-i18n-attr="aria-label:h.back_to_profile">
+              <svg aria-hidden="true"><use href="#icon-back"/></svg>
+            </a>
+            <div class="app-header__text">
+              <h1 id="farm-members-title" class="app-header__title" tabindex="-1" data-route-focus data-i18n="members.title">Farm members</h1>
+              <p class="app-header__subtitle" data-farm-name></p>
+            </div>
+          </div>
+        </header>
+
+        <div class="app-body">
+          <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+
+          <div class="app-stack" data-content hidden>
+            <button type="button" class="btn btn--gradient btn--block btn--rounded" data-add>
+              <span class="btn__label" data-i18n="members.add">Add member</span>
+            </button>
+            <ul class="member-list" data-member-list aria-label="Farm members" data-i18n-attr="aria-label:members.title"></ul>
+            <section class="member-pending" aria-labelledby="members-pending-title" data-pending-section hidden>
+              <h2 id="members-pending-title" class="section-title" data-i18n="members.waiting">Waiting for reply</h2>
+              <ul class="member-list" data-pending-list></ul>
+            </section>
+          </div>
+        </div>
+
+        <template data-member-tpl>
+          <li class="member-row">
+            <span class="member-row__avatar" aria-hidden="true" data-initials></span>
+            <div class="member-row__body">
+              <p class="member-row__name"><span data-name></span> <span class="member-row__you" data-you hidden data-i18n="members.you">You</span></p>
+              <p class="member-row__meta"><span class="role-chip" data-role></span><span data-joined></span></p>
+            </div>
+            <button type="button" class="member-row__action" data-remove>
+              <svg aria-hidden="true"><use href="#icon-user-x"/></svg><span data-i18n="members.remove">Remove</span>
+            </button>
+          </li>
+        </template>
+        <template data-pending-tpl>
+          <li class="member-row member-row--pending">
+            <span class="member-row__avatar member-row__avatar--pending" aria-hidden="true"><svg><use href="#icon-clock"/></svg></span>
+            <div class="member-row__body">
+              <p class="member-row__name" data-mobile></p>
+              <p class="member-row__meta"><span class="role-chip" data-role></span><span data-expires></span></p>
+            </div>
+            <button type="button" class="member-row__action" data-cancel>
+              <svg aria-hidden="true"><use href="#icon-close"/></svg><span data-i18n="members.cancelInvite">Cancel invitation</span>
+            </button>
+          </li>
+        </template>
+      </section>
+
+      <!-- Add member (Phase 17B; POST /farms/{farm_id}/invitations) -->
+      <section class="view view--app" data-view="farm-member-add" aria-labelledby="farm-member-add-title" hidden>
+        <header class="app-header">
+          <div class="app-header__row">
+            <a href="#/farm-members" class="app-header__back" aria-label="Back" data-i18n-attr="aria-label:h.back">
+              <svg aria-hidden="true"><use href="#icon-back"/></svg>
+            </a>
+            <div class="app-header__text">
+              <h1 id="farm-member-add-title" class="app-header__title" tabindex="-1" data-route-focus data-i18n="members.add">Add member</h1>
+            </div>
+          </div>
+        </header>
+
+        <div class="app-body">
+          <form id="member-add-form" class="form app-form" novalidate>
+            <div class="field">
+              <label for="member-mobile" class="field__label field__label--icon">
+                <svg aria-hidden="true"><use href="#icon-phone"/></svg><span data-i18n="members.mobileLabel">Mobile number of their ARISETO account</span>
+              </label>
+              <input id="member-mobile" name="mobile_no" class="input" type="tel" inputmode="tel"
+                     autocomplete="off" placeholder="09XX XXX XXXX" aria-describedby="member-mobile-error" required>
+              <p id="member-mobile-error" class="field__error" aria-live="polite"></p>
+            </div>
+
+            <fieldset class="field crop-picker">
+              <legend class="field__label field__label--icon" data-i18n="members.roleLabel">Role on this farm</legend>
+              <div class="role-options">
+                <label class="role-option">
+                  <input class="crop-option__input" type="radio" name="role_on_farm" value="worker" checked>
+                  <span class="role-option__title" data-i18n="members.role.worker">Worker</span>
+                  <span class="role-option__hint" data-i18n="members.workerHint">Can see the farm's plots and tasks, add tasks, and add expenses (they see only their own). Can't add plots, record harvests or see the farm report.</span>
+                </label>
+                <label class="role-option">
+                  <input class="crop-option__input" type="radio" name="role_on_farm" value="owner">
+                  <span class="role-option__title" data-i18n="members.role.coOwner">Co-owner</span>
+                  <span class="role-option__hint" data-i18n="members.coOwnerHint">Can do everything you can, including adding and removing members.</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+            <button type="submit" class="btn btn--gradient btn--block btn--rounded">
+              <span class="btn__label" data-i18n="members.send">Send invitation</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
       <!-- Add or edit a past harvest (POST /farms/{farm_id}/past-harvests, PATCH /past-harvests/{id}) -->
       <section class="view view--app" data-view="past-harvest-form" aria-labelledby="past-harvest-form-title" hidden>
         <header class="app-header">
@@ -2852,6 +3060,7 @@
           <nav class="admin-bar__nav" aria-label="Admin Portal">
             <a href="#/admin" class="admin-bar__link" data-admin-nav="admin">Approval List</a>
             <a href="#/admin-report" class="admin-bar__link" data-admin-nav="admin-report">Cooperative Report</a>
+            <a href="#/admin-farms" class="admin-bar__link" data-admin-nav="admin-farms">Farms</a>
           </nav>
           <div class="admin-bar__user">
             <svg aria-hidden="true"><use href="#icon-user"/></svg>
@@ -2965,6 +3174,71 @@
         </dialog>
       </section>
 
+      <!-- Admin Portal: Farms (Phase 17B; GET /admin/farms): each farm's members, read-only -->
+      <section class="view view--admin" data-view="admin-farms" aria-labelledby="admin-farms-title" hidden>
+        <header class="admin-bar">
+          <div class="admin-bar__brand">
+            <img src="assets/icons/logo-badge.png" alt="" width="40" height="40">
+            <div>
+              <p class="admin-bar__title">Admin Portal</p>
+              <p class="admin-bar__subtitle">Mindoro Progressive Multi-Purpose Cooperative (MPMPC)</p>
+            </div>
+          </div>
+          <nav class="admin-bar__nav" aria-label="Admin Portal">
+            <a href="#/admin" class="admin-bar__link" data-admin-nav="admin">Approval List</a>
+            <a href="#/admin-report" class="admin-bar__link" data-admin-nav="admin-report">Cooperative Report</a>
+            <a href="#/admin-farms" class="admin-bar__link" data-admin-nav="admin-farms">Farms</a>
+          </nav>
+          <div class="admin-bar__user">
+            <svg aria-hidden="true"><use href="#icon-user"/></svg>
+            <span>Cooperative Admin</span>
+            <button type="button" class="admin-bar__logout" data-admin-logout>Log out</button>
+          </div>
+        </header>
+
+        <div class="admin-page">
+          <div class="admin-page__head">
+            <h1 id="admin-farms-title" class="admin-page__title" tabindex="-1" data-route-focus>Farms</h1>
+            <p class="admin-page__subtitle">Each farm's members and their roles. Read-only; members manage their own farms.</p>
+          </div>
+
+          <div class="admin-toolbar">
+            <label class="search-box admin-toolbar__search">
+              <svg aria-hidden="true"><use href="#icon-search"/></svg>
+              <span class="sr-only">Search farms or members</span>
+              <input type="search" class="search-box__input" maxlength="100"
+                     placeholder="Search farms or members" data-farm-search>
+            </label>
+          </div>
+
+          <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+
+          <div class="admin-table admin-table--farms" role="table" aria-label="Farms">
+            <div class="admin-table__head" role="row">
+              <span role="columnheader">Farm</span>
+              <span role="columnheader">Owners</span>
+              <span role="columnheader">Workers</span>
+              <span role="columnheader">Pending invitations</span>
+            </div>
+            <div class="admin-table__body" role="rowgroup" data-farm-list aria-live="polite"></div>
+            <p class="admin-table__empty" data-farm-empty hidden></p>
+          </div>
+          <button type="button" class="btn btn--outline btn--rounded admin-more" data-load-more hidden>Load more</button>
+        </div>
+
+        <template data-farm-tpl>
+          <div class="admin-row admin-row--farm" role="row">
+            <div role="cell" class="admin-farm__name">
+              <p class="admin-row__name" data-name></p>
+              <p class="admin-row__sub" data-place></p>
+            </div>
+            <div role="cell" data-label="Owners" data-owners></div>
+            <div role="cell" data-label="Workers" data-workers></div>
+            <div role="cell" data-label="Pending invitations" data-pending></div>
+          </div>
+        </template>
+      </section>
+
       <!-- Admin Portal: Cooperative Report (DFD 7.6) -->
       <section class="view view--admin" data-view="admin-report" aria-labelledby="coop-report-title" hidden>
         <header class="admin-bar">
@@ -2978,6 +3252,7 @@
           <nav class="admin-bar__nav" aria-label="Admin Portal">
             <a href="#/admin" class="admin-bar__link" data-admin-nav="admin">Approval List</a>
             <a href="#/admin-report" class="admin-bar__link" data-admin-nav="admin-report">Cooperative Report</a>
+            <a href="#/admin-farms" class="admin-bar__link" data-admin-nav="admin-farms">Farms</a>
           </nav>
           <div class="admin-bar__user">
             <svg aria-hidden="true"><use href="#icon-user"/></svg>

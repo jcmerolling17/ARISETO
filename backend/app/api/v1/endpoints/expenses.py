@@ -35,7 +35,8 @@ def list_expenses(
     db: Session = Depends(get_db),
 ) -> list[ExpenseItem]:
     """A season's expenses, newest first; without season and season_year, the current
-    season by today's Philippine date. Farm members only.
+    season by today's Philippine date. Farm members only; a member who is not an owner gets
+    only the expenses they recorded (Phase 17B).
 
     Errors: 403 not_farm_member; 422 season_incomplete, field_not_in_farm.
     """
@@ -92,7 +93,8 @@ def season_summary(
     db: Session = Depends(get_db),
 ) -> SeasonSummary:
     """Season totals: expenses by category, gross income, and net profit (computed on
-    request). With field_id, whole-farm expenses are left out.
+    request). With field_id, whole-farm expenses are left out. A member who is not an owner
+    gets the totals of their own expenses, with income and net profit null (Phase 17B).
 
     Errors: 403 not_farm_member; 422 season_incomplete, field_not_in_farm.
     """

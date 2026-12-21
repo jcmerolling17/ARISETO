@@ -76,7 +76,7 @@ def test_summary_totals_categories_income_and_net_profit(
     _expense(client, member_token, farm, categories, "Labor", 999, season="dry", season_year=2026)
     _harvest(client, member_token, farm, "Field A", 5000, 17)
 
-    response = _summary(client, worker_token, farm.farm_id, **WET_2026)
+    response = _summary(client, member_token, farm.farm_id, **WET_2026)
 
     assert response.status_code == 200
     body = response.json()
@@ -96,6 +96,28 @@ def test_summary_totals_categories_income_and_net_profit(
         ],
         "gross_income_php": 85000.0,
         "net_profit_php": 67599.5,
+        "own_only": False,
+    }
+
+    # Phase 17B: the worker's totals are of their own expenses, without the farm's income.
+    as_worker = _summary(client, worker_token, farm.farm_id, **WET_2026).json()
+    assert as_worker == {
+        "season": "wet",
+        "season_year": 2026,
+        "total_expenses_php": 7000.5,
+        "whole_farm_expenses_php": 0.0,
+        "by_category": [
+            {"category_name": "Seeds", "amount_php": 0.0},
+            {"category_name": "Fertilizer", "amount_php": 7000.5},
+            {"category_name": "Chemicals", "amount_php": 0.0},
+            {"category_name": "Labor", "amount_php": 0.0},
+            {"category_name": "Equipment", "amount_php": 0.0},
+            {"category_name": "Fuel", "amount_php": 0.0},
+            {"category_name": "Others", "amount_php": 0.0},
+        ],
+        "gross_income_php": None,
+        "net_profit_php": None,
+        "own_only": True,
     }
 
 

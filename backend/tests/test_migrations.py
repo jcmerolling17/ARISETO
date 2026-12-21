@@ -461,3 +461,40 @@ def test_0010_upgrade_downgrade_upgrade(db) -> None:
 
     assert CHAT_TABLES <= _tables()
     assert _has_chat_sender_type()
+
+
+MEMBER_TABLES = {"farm_invitation", "farm_invitation_attempt"}
+MEMBER_NOTIFICATION_TYPES = [
+    "farm_invitation",
+    "invitation_accepted",
+    "invitation_declined",
+    "farm_removed",
+]
+
+
+def _notification_types() -> list[str]:
+    with engine.connect() as connection:
+        return (
+            connection.execute(text("SELECT unnest(enum_range(NULL::notification_type))::text"))
+            .scalars()
+            .all()
+        )
+
+
+def test_0013_upgrade_downgrade_upgrade(db) -> None:
+    db.close()
+    config = alembic_config()
+    assert MEMBER_TABLES <= _tables()
+    assert _notification_types()[-4:] == MEMBER_NOTIFICATION_TYPES
+
+    command.downgrade(config, "0012")
+    try:
+        assert not MEMBER_TABLES & _tables()
+        assert "invitation_id" not in _columns("notification")
+        assert not set(MEMBER_NOTIFICATION_TYPES) & set(_notification_types())
+    finally:
+        command.upgrade(config, "head")
+
+    assert MEMBER_TABLES <= _tables()
+    assert "invitation_id" in _columns("notification")
+    assert _notification_types()[-4:] == MEMBER_NOTIFICATION_TYPES

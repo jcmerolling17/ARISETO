@@ -377,14 +377,14 @@ def test_list_is_newest_first_with_names_and_delete_rights(
         client, member_token, farm.farm_id, _body(categories, expense_date="2026-06-20", **season)
     ).json()
 
-    as_worker = _list(client, worker_token, farm.farm_id, **season).json()
+    as_owner = _list(client, member_token, farm.farm_id, **season).json()
 
-    assert [row["expense_id"] for row in as_worker] == [
+    assert [row["expense_id"] for row in as_owner] == [
         workers["expense_id"],
         owners["expense_id"],
         older["expense_id"],
     ]
-    first, second, _ = as_worker
+    first, second, _ = as_owner
     assert first == {
         "expense_id": workers["expense_id"],
         "category_id": categories["Seeds"],
@@ -404,9 +404,10 @@ def test_list_is_newest_first_with_names_and_delete_rights(
     assert second["field_name"] == "Field A"
     assert second["category_name"] == "Fertilizer"
     assert second["recorded_by_name"] == "Ma. Cristina Dela Cruz"
-    assert second["can_delete"] is False  # the owner's expense, seen by the worker
-    as_owner = _list(client, member_token, farm.farm_id, **season).json()
     assert all(row["can_delete"] for row in as_owner)
+    # Phase 17B: a worker sees only the expenses they recorded.
+    as_worker = _list(client, worker_token, farm.farm_id, **season).json()
+    assert as_worker == [first]
 
 
 def test_list_defaults_to_the_current_philippine_season(

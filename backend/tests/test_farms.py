@@ -385,6 +385,7 @@ def test_lists_the_callers_farms_oldest_first(
         "longitude": 120.624727,
         "total_area_ha": 1.25,
         "role_on_farm": "owner",
+        "owner_names": ["Ma. Cristina Dela Cruz"],
     }
 
 

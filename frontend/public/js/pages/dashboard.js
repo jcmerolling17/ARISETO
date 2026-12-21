@@ -1,9 +1,11 @@
 // frontend/public/js/pages/dashboard.js
 
 import { getFarmWeather, formatClock } from '../api/weather.js';
-import { ApiError, notifications } from '../api/client.js';
+import { ApiError, members, notifications } from '../api/client.js';
 import { loadJSON } from '../utils/store.js';
-import { isSavedFarm, savedFarm } from '../utils/saved-farm.js';
+import { forgetFarm, isSavedFarm, savedFarm } from '../utils/saved-farm.js';
+import { roleLabel } from '../utils/roles.js';
+import { answerInvitation } from './members.js';
 import { messages, t } from '../i18n/i18n.js';
 
 const WEATHER_MESSAGES = messages('dashboard');
@@ -24,7 +26,7 @@ function mountWeather(view) {
     box.dataset.state = state;
   }
 
-  async function refresh() {
+  async function refresh({ retried = false } = {}) {
     const id = (requestId += 1);
     // Only a real saved farm is asked for; a missing or invalid one is looked up again.
     let farm = loadJSON('farm');
@@ -62,6 +64,12 @@ function mountWeather(view) {
       box.dataset.state = 'ready';
     } catch (err) {
       if (id !== requestId) return;
+      // No longer on the remembered farm (left or removed, Phase 17B): use the current one.
+      if (!retried && err instanceof ApiError && err.code === 'not_farm_member') {
+        forgetFarm();
+        refresh({ retried: true });
+        return;
+      }
       let message = WEATHER_MESSAGES.unavailable;
       if (navigator.onLine === false) message = WEATHER_MESSAGES.offline;
       else if (err instanceof ApiError && err.code === 'not_farm_member') message = WEATHER_MESSAGES.notMember;
@@ -117,15 +125,69 @@ function mountBell(view) {
   };
 }
 
+/**
+ * Farm invitations waiting for the member's answer (Phase 17B; GET /users/me/invitations),
+ * shown at the top of Home with Accept and Decline. Hidden when there are none or offline.
+ */
+function mountInvites(view, onAnswered) {
+  const box = view.querySelector('[data-invites]');
+  const tpl = view.querySelector('template[data-invite-tpl]').content.firstElementChild;
+  let requestId = 0;
+
+  function card(invitation, index) {
+    const item = tpl.cloneNode(true);
+    const titleId = `invite-title-${index}`;
+    item.querySelector('.invite-card__title').id = titleId;
+    item.setAttribute('aria-labelledby', titleId);
+    item.querySelector('[data-text]').textContent = t('members.inviteText', {
+      name: invitation.invited_by_name,
+      farm: invitation.farm_name,
+      barangay: invitation.barangay_name,
+      municipality: invitation.municipality,
+      role: roleLabel(invitation.role_on_farm, { invited: true }),
+    });
+    const buttons = item.querySelectorAll('button');
+    const answer = async (action) => {
+      buttons.forEach((button) => { button.disabled = true; });
+      const message = await answerInvitation(invitation, action);
+      buttons.forEach((button) => { button.disabled = false; });
+      if (message) onAnswered();
+    };
+    item.querySelector('[data-accept]').addEventListener('click', () => answer('accept'));
+    item.querySelector('[data-decline]').addEventListener('click', () => answer('decline'));
+    return item;
+  }
+
+  return {
+    async refresh() {
+      const id = ++requestId;
+      try {
+        const invitations = (await members.mine()) ?? [];
+        if (id !== requestId) return;
+        box.replaceChildren(...invitations.map(card));
+        box.hidden = invitations.length === 0;
+      } catch {
+        // Offline or signed out: leave the banner as it was.
+      }
+    },
+  };
+}
+
 export function mountDashboardPage(router) {
   const view = document.querySelector('[data-view="home"]');
   const weather = mountWeather(view);
   const bell = mountBell(view);
+  const invites = mountInvites(view, () => {
+    invites.refresh();
+    bell.refresh();
+    weather.refresh();
+  });
 
   router.route('home', {
     onEnter() {
       renderAvatar(view);
       bell.refresh();
+      invites.refresh();
       weather.refresh();
     },
   });

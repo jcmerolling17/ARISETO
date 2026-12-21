@@ -29,7 +29,7 @@ import {
   philippineToday,
   toISODate,
 } from '../utils/dates.js';
-import { loadFirstFarm, newClientUuid } from './expenses.js';
+import { loadCurrentFarm, newClientUuid, showFarmChip } from './expenses.js';
 import { myQueuedItems } from '../utils/sync.js';
 import { OFFLINE_MESSAGES, isOffline, showOfflineBanner, waitingTag } from '../utils/offline-ui.js';
 import { addOptions, messages, t } from '../i18n/i18n.js';
@@ -354,10 +354,11 @@ function mountCalendar() {
     setStatus(view, '');
     try {
       if (!keepFields) {
-        const loaded = await loadFirstFarm();
+        const loaded = await loadCurrentFarm();
         if (id !== requestId) return;
         fields = loaded.farm ? loaded.fields : [];
         farmAnswers = loaded.answers;
+        showFarmChip(view, loaded.farm, loaded.farmCount);
       }
       showOfflineBanner(view, ...farmAnswers);
       view.querySelector('[data-empty]').hidden = true;
@@ -657,7 +658,7 @@ function mountTasks(router) {
     const id = ++requestId;
     setStatus(view, '');
     try {
-      const { farm, fields: farmFields, answers } = await loadFirstFarm();
+      const { farm, fields: farmFields, answers } = await loadCurrentFarm();
       const all = [];
       const pages = [];
       if (farm) {
@@ -901,7 +902,7 @@ function mountTaskForm(router) {
       empty.hidden = true;
       form.hidden = true;
       try {
-        const loaded = await loadFirstFarm();
+        const loaded = await loadCurrentFarm();
         fields = loaded.farm ? loaded.fields : [];
       } catch (err) {
         if (isSessionEnd(err)) return;

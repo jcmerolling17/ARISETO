@@ -297,7 +297,7 @@ export const farms = {
   /**
    * Farms the caller owns or works on, oldest first ([] before farm setup):
    * 200 [{ farm_id, farm_name, barangay_id, barangay_name, municipality, latitude, longitude,
-   *        total_area_ha, role_on_farm }]
+   *        total_area_ha, role_on_farm, owner_names }]
    */
   list() {
     return request('/farms', { offline: true });
@@ -355,6 +355,64 @@ export const farms = {
    */
   report(farmId, filters) {
     return request(`/farms/${encodeURIComponent(farmId)}/report${queryString(filters)}`);
+  },
+};
+
+/** Farm members and invitations (Phase 17B). All online only. */
+export const members = {
+  /**
+   * The farm's members and pending invitations (farm owners only):
+   * 200 { members: [{ user_id, name, role_on_farm, joined_at, is_me }],
+   *       invitations: [{ invitation_id, mobile_no, role_on_farm, created_at, expires_at }],
+   *       max_members }
+   * 403 not_farm_member | not_farm_owner
+   */
+  list(farmId) {
+    return request(`/farms/${encodeURIComponent(farmId)}/members`);
+  },
+
+  /**
+   * payload: { mobile_no: '+639XXXXXXXXX', role_on_farm: 'worker' | 'owner' }
+   * 201 { invitation_id, mobile_no, role_on_farm, created_at, expires_at }
+   * 403 not_farm_owner; 422 own_number | cannot_invite; 429 too_many_invitations;
+   * 409 already_member | already_invited | farm_full (with max_members)
+   */
+  invite(farmId, payload) {
+    return request(`/farms/${encodeURIComponent(farmId)}/invitations`, { method: 'POST', body: payload });
+  },
+
+  /** 200 { invitation_id, farm_id, status }. 403 not_farm_owner; 404; 409 invitation_not_pending */
+  cancel(invitationId) {
+    return request(`/farm-invitations/${encodeURIComponent(invitationId)}`, { method: 'DELETE' });
+  },
+
+  /** 204. 403 not_farm_owner; 404 member_not_found; 409 last_owner */
+  remove(farmId, userId) {
+    return request(`/farms/${encodeURIComponent(farmId)}/members/${encodeURIComponent(userId)}`, { method: 'DELETE' });
+  },
+
+  /** 204. 403 not_farm_member; 409 last_owner */
+  leave(farmId) {
+    return request(`/farms/${encodeURIComponent(farmId)}/members/me`, { method: 'DELETE' });
+  },
+
+  /**
+   * The caller's pending invitations, newest first:
+   * 200 [{ invitation_id, farm_name, barangay_name, municipality, invited_by_name,
+   *        role_on_farm, created_at, expires_at }]
+   */
+  mine() {
+    return request('/users/me/invitations');
+  },
+
+  /** 200 { invitation_id, farm_id, status }. 404; 409 invitation_expired | invitation_not_pending | farm_full */
+  accept(invitationId) {
+    return request(`/farm-invitations/${encodeURIComponent(invitationId)}/accept`, { method: 'POST' });
+  },
+
+  /** 200 { invitation_id, farm_id, status }. 404; 409 invitation_expired | invitation_not_pending */
+  decline(invitationId) {
+    return request(`/farm-invitations/${encodeURIComponent(invitationId)}/decline`, { method: 'POST' });
   },
 };
 
@@ -769,5 +827,16 @@ export const admin = {
    */
   pastHarvestCounts() {
     return request('/admin/past-harvests/counts');
+  },
+
+  /**
+   * Farms by name with their members (Phase 17B); filters: { q (farm or member name), limit,
+   * offset }. No mobile numbers.
+   * 200 [{ farm_id, farm_name, barangay_name, municipality, owners: [name],
+   *        workers: [{ name, role_on_farm }], pending_invitations }]
+   * 403 not_admin
+   */
+  farms(filters) {
+    return request(`/admin/farms${queryString(filters)}`);
   },
 };

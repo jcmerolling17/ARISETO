@@ -3,6 +3,7 @@
 /**
  * Notifications (GET /notifications, PATCH /notifications/{id}/read, POST /notifications/read-all).
  * Tabs: All, Unread, and Farm Alerts (weather alerts). Tapping a notification marks it read.
+ * A farm invitation (Phase 17B) has Accept and Decline under it while it waits.
  * The icon colour follows the type; the left edge follows the severity.
  */
 import { notifications as api, ApiError } from '../api/client.js';
@@ -10,7 +11,9 @@ import { TIME_ZONE } from '../api/weather.js';
 import { formatTimeAgo } from '../utils/dates.js';
 import { setStatus } from '../utils/form.js';
 import { OFFLINE_MESSAGES, isOffline } from '../utils/offline-ui.js';
-import { messages } from '../i18n/i18n.js';
+import { roleLabel } from '../utils/roles.js';
+import { answerInvitation, localMobile } from './members.js';
+import { messages, t } from '../i18n/i18n.js';
 
 const PAGE_SIZE = 20;
 
@@ -28,7 +31,49 @@ const KINDS = {
   yield_update: { icon: 'icon-chart', tone: 'teal' },
   disease_detected: { icon: 'icon-scan', tone: 'green' },
   growth_stage: { icon: 'icon-seeds', tone: 'red' },
+  farm_invitation: { icon: 'icon-mail', tone: 'teal' },
+  invitation_accepted: { icon: 'icon-user', tone: 'green' },
+  invitation_declined: { icon: 'icon-user-x', tone: 'orange' },
+  farm_removed: { icon: 'icon-user-x', tone: 'red' },
 };
+
+/**
+ * Farm-member notifications (Phase 17B) are shown in the member's language from the farm and
+ * invitation details; the stored title and body are English. Others are shown as stored.
+ */
+function farmText(n) {
+  const inv = n.invitation;
+  const farm = inv?.farm_name ?? n.farm_name ?? '';
+  switch (n.type) {
+    case 'farm_invitation':
+      return inv && {
+        title: t('members.inviteTitle'),
+        body: t('members.inviteText', {
+          name: inv.invited_by_name,
+          farm,
+          barangay: inv.barangay_name,
+          municipality: inv.municipality,
+          role: roleLabel(inv.role_on_farm, { invited: true }),
+        }),
+      };
+    case 'invitation_accepted':
+      return inv && { title: t('members.inviteTitle'), body: t('members.acceptedNotice', { name: inv.member_label, farm }) };
+    case 'invitation_declined':
+      return inv && { title: t('members.inviteTitle'), body: t('members.declinedNotice', { number: localMobile(inv.member_label), farm }) };
+    case 'farm_removed':
+      return n.farm_name ? { title: t('members.title'), body: t('members.removedNotice', { farm }) } : null;
+    default:
+      return null;
+  }
+}
+
+/** Under an invitation: Accept and Decline while it waits, otherwise what became of it. */
+function inviteStatus(inv) {
+  if (inv.status === 'pending' && new Date(inv.expires_at) > new Date()) return null;
+  if (inv.status === 'accepted') return t('members.statusAccepted');
+  if (inv.status === 'declined') return t('members.statusDeclined');
+  return t('members.invalid');
+}
 
 /** Weather alerts pick their icon from the rule they came from (the title is the rule name). */
 const WEATHER_ICONS = [
@@ -75,17 +120,41 @@ export function mountNotificationsPage(router) {
     const unread = !n.read_at;
     item.querySelector('[data-icon]').setAttribute('href', `#${iconFor(n)}`);
     item.querySelector('[data-icon-box]').dataset.tone = kind.tone;
-    item.querySelector('[data-title]').textContent = n.title;
-    item.querySelector('[data-message]').textContent = n.body;
+    const text = farmText(n) ?? { title: n.title, body: n.body };
+    item.querySelector('[data-title]').textContent = text.title;
+    item.querySelector('[data-message]').textContent = text.body;
     item.querySelector('[data-time]').textContent = formatTimeAgo(created);
     item.querySelector('[data-time]').title = created.toLocaleString('en-PH', { timeZone: TIME_ZONE });
     item.querySelector('[data-dot]').hidden = !unread;
     button.classList.toggle('is-unread', unread);
     if (n.severity) button.dataset.severity = n.severity;
     button.dataset.id = String(n.notification_id);
-    button.setAttribute('aria-label', `${unread ? 'Unread. ' : ''}${n.title}. ${n.body} ${formatTimeAgo(created)}`);
+    button.setAttribute('aria-label', `${unread ? 'Unread. ' : ''}${text.title}. ${text.body} ${formatTimeAgo(created)}`);
     button.addEventListener('click', () => markRead(n));
+    if (n.type === 'farm_invitation' && n.invitation) renderInviteActions(item, n);
     return item;
+  }
+
+  function renderInviteActions(item, n) {
+    const actions = item.querySelector('[data-notice-actions]');
+    const status = actions.querySelector('[data-invite-status]');
+    const done = inviteStatus(n.invitation);
+    actions.hidden = false;
+    status.hidden = !done;
+    status.textContent = done ?? '';
+    const buttons = actions.querySelectorAll('button');
+    buttons.forEach((button) => { button.hidden = Boolean(done); });
+    const answer = async (action) => {
+      buttons.forEach((button) => { button.disabled = true; });
+      const message = await answerInvitation(n.invitation, action);
+      buttons.forEach((button) => { button.disabled = false; });
+      if (message) {
+        if (!n.read_at) markRead(n);
+        load();
+      }
+    };
+    actions.querySelector('[data-accept]').addEventListener('click', () => answer('accept'));
+    actions.querySelector('[data-decline]').addEventListener('click', () => answer('decline'));
   }
 
   function render(focusId) {

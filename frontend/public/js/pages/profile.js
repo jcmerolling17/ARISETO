@@ -8,6 +8,9 @@ import { showToast } from '../utils/toast.js';
 import { rememberUser } from '../utils/session.js';
 import { clearOfflineData } from '../utils/offline-store.js';
 import { myQueuedItems } from '../utils/sync.js';
+import { pickCurrentFarm, rememberFarm } from '../utils/saved-farm.js';
+import { roleLabel } from '../utils/roles.js';
+import { leaveFarm } from './members.js';
 import { messages, t } from '../i18n/i18n.js';
 
 const MESSAGES = messages('profile');
@@ -38,7 +41,11 @@ export function mountProfilePage(router) {
   const deletionHint = view.querySelector('[data-deletion-hint]');
   const tpl = view.querySelector('template[data-plot-tpl]').content.firstElementChild;
 
-  let firstFarm = null;
+  const farmCard = view.querySelector('[data-farm-card]');
+  const switchButton = view.querySelector('[data-switch-farm]');
+  const switchDialog = view.querySelector('[data-switch-dialog]');
+  let firstFarm = null; // the current farm (Phase 17B: chosen with Switch farm)
+  let farmList = [];
   let requestId = 0;
 
   function renderOnline() {
@@ -60,7 +67,30 @@ export function mountProfilePage(router) {
     renderDeletion(user.deletion_requested_at);
   }
 
-  /** The first farm (GET /farms, oldest first) and its fields from GET /farms/{farm_id}/fields. */
+  /**
+   * The current farm, the member's role on it and, for a worker, its owners (Phase 17B).
+   * Farm members is for owners; Leave this farm for workers, and for an owner when the farm
+   * has another owner. Switch farm shows with two or more farms.
+   */
+  function renderFarm(farm) {
+    farmCard.hidden = !farm;
+    view.querySelector('[data-members-row]').hidden = farm?.role_on_farm !== 'owner';
+    const owners = farm?.owner_names ?? [];
+    view.querySelector('[data-leave-row]').hidden = !farm || (farm.role_on_farm === 'owner' && owners.length < 2);
+    switchButton.hidden = farmList.length < 2;
+    if (!farm) return;
+    view.querySelector('[data-farm-name]').textContent = t('members.farmRole', {
+      farm: farm.farm_name,
+      role: roleLabel(farm.role_on_farm),
+    });
+    const ownersLine = view.querySelector('[data-farm-owners]');
+    ownersLine.hidden = farm.role_on_farm === 'owner';
+    if (owners.length === 0) ownersLine.textContent = t('members.noOwner');
+    else if (owners.length === 1) ownersLine.textContent = `${t('members.role.owner')}: ${owners[0]}`;
+    else ownersLine.textContent = t('members.ownersLabel', { names: owners.join(', ') });
+  }
+
+  /** The current farm (GET /farms) and its fields from GET /farms/{farm_id}/fields. */
   function renderPlots(farm, fields) {
     const active = fields.filter((field) => field.current_cycle?.status === 'active').length;
     const plotCount = view.querySelector('[data-plot-count]');
@@ -79,6 +109,9 @@ export function mountProfilePage(router) {
       card.querySelector('[data-place]').textContent = farm.barangay_name;
       card.querySelector('[data-edit]').setAttribute('aria-label', t('setup.editNamed', { name: field.field_name }));
       card.querySelector('[data-remove]').setAttribute('aria-label', t('setup.removeNamed', { name: field.field_name }));
+      // Only owners change plots; a worker sees the plots without the edit and remove buttons.
+      card.querySelector('[data-edit]').hidden = farm?.role_on_farm !== 'owner';
+      card.querySelector('[data-remove]').hidden = farm?.role_on_farm !== 'owner';
       return card;
     }));
     plotsEmpty.hidden = fields.length > 0;
@@ -89,15 +122,17 @@ export function mountProfilePage(router) {
     setStatus(view, '');
     renderOnline();
     try {
-      const [user, farmList] = await Promise.all([users.me(), farms.list()]);
-      const farm = Array.isArray(farmList) ? farmList[0] ?? null : null;
+      const [user, list] = await Promise.all([users.me(), farms.list()]);
+      const farm = pickCurrentFarm(list);
       const fields = farm ? await farms.fields(farm.farm_id) : [];
       if (id !== requestId) return;
       firstFarm = farm;
+      farmList = Array.isArray(list) ? list : [];
       rememberUser(user);
       renderUser(user);
+      renderFarm(farm);
       renderPlots(farm, fields ?? []);
-      view.querySelector('[data-past-harvests]').hidden = !(farmList ?? []).some((f) => f.role_on_farm === 'owner');
+      view.querySelector('[data-past-harvests]').hidden = !farmList.some((f) => f.role_on_farm === 'owner');
     } catch (err) {
       if (id !== requestId || (err instanceof ApiError && err.sessionEnded)) return;
       setStatus(view, MESSAGES.loadFailed, 'error');
@@ -106,6 +141,33 @@ export function mountProfilePage(router) {
 
   addPlot.addEventListener('click', () => {
     if (firstFarm) router.navigate('add-plot', { state: { farm: firstFarm } });
+  });
+
+  // Switch farm: every screen then shows the chosen farm (it is remembered on this phone).
+  switchButton.addEventListener('click', () => {
+    const options = view.querySelector('[data-farm-options]');
+    options.replaceChildren(...farmList.map((farm) => {
+      const option = document.createElement('button');
+      option.type = 'submit';
+      option.value = String(farm.farm_id);
+      option.className = 'farm-option';
+      option.textContent = t('members.farmRole', { farm: farm.farm_name, role: roleLabel(farm.role_on_farm) });
+      if (farm.farm_id === firstFarm?.farm_id) option.setAttribute('aria-current', 'true');
+      return option;
+    }));
+    switchDialog.returnValue = '';
+    switchDialog.addEventListener('close', () => {
+      const chosen = farmList.find((farm) => String(farm.farm_id) === switchDialog.returnValue);
+      if (!chosen || chosen.farm_id === firstFarm?.farm_id) return;
+      rememberFarm(chosen);
+      showToast(t('members.nowShowing', { farm: chosen.farm_name }));
+      render();
+    }, { once: true });
+    switchDialog.showModal();
+  });
+
+  view.querySelector('[data-leave-farm]').addEventListener('click', async () => {
+    if (firstFarm && (await leaveFarm(firstFarm))) render();
   });
 
   // The admin deactivates the account and removes personal details; farm records are kept.
@@ -161,6 +223,9 @@ export function mountProfilePage(router) {
       render();
       // A message from Edit Profile, Change Password, or Add Plot.
       if (state?.message) setStatus(view, state.message, 'success');
+    },
+    onLeave() {
+      if (switchDialog.open) switchDialog.close();
     },
   });
 }

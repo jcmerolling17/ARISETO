@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_active_user
+from app.core.errors import AppError
 from app.db.session import get_db
 from app.models import User
 from app.models.enums import CropSeason
@@ -40,9 +41,12 @@ def list_harvests(
     user: User = Depends(require_active_user),
     db: Session = Depends(get_db),
 ) -> list[HarvestItem]:
-    """A season's harvests, newest first. Farm members only.
+    """A season's harvests, newest first. Farm owners only: harvest income is part of the
+    farm's totals, which other members don't see (Phase 17B).
 
-    Errors: 403 not_farm_member; 422 season_incomplete, field_not_in_farm.
+    Errors: 403 not_farm_member, not_farm_owner; 422 season_incomplete, field_not_in_farm.
     """
     where = expense_service.resolve_filter(db, user, farm_id, season, season_year, field_id)
+    if where.own_only:
+        raise AppError(403, "not_farm_owner")
     return harvest_service.list_harvests(db, where)
