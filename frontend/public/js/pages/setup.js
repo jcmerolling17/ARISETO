@@ -2,6 +2,7 @@
 
 import { farms, crops, ApiError } from '../api/client.js';
 import { MUNICIPALITIES, SEASONS, CROPS, suggestedSeason } from '../data/farm-options.js';
+import { philippineToday } from '../utils/dates.js';
 import {
   setFieldError,
   clearFieldErrors,
@@ -119,9 +120,8 @@ function yearsFrom(day, years) {
 }
 
 /** First and last allowed sowing dates, matching the backend's planting window. */
-export function plantingWindow(today = new Date()) {
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  return [yearsFrom(start, -PLANTING_WINDOW_YEARS), yearsFrom(start, PLANTING_WINDOW_YEARS)];
+export function plantingWindow(today = philippineToday()) {
+  return [yearsFrom(today, -PLANTING_WINDOW_YEARS), yearsFrom(today, PLANTING_WINDOW_YEARS)];
 }
 
 /**

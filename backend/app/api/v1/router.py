@@ -14,6 +14,7 @@ from app.api.v1.endpoints import (
     harvests,
     health,
     notifications,
+    past_harvests,
     users,
 )
 
@@ -27,6 +28,7 @@ api_router.include_router(crops.router)
 api_router.include_router(farms.router)
 api_router.include_router(expenses.router)
 api_router.include_router(harvests.router)
+api_router.include_router(past_harvests.router)
 api_router.include_router(notifications.router)
 api_router.include_router(activities.router)
 api_router.include_router(diagnoses.router)

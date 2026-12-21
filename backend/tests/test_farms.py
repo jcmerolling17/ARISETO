@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
+from app.core.seasons import philippine_today
 from app.models import (
     CalendarTemplateTask,
     CropActivity,
@@ -27,7 +28,7 @@ def setup_field(variety_id: int, **overrides: object) -> dict:
         "field_name": "Field A",
         "area_ha": 1.25,
         "variety_id": variety_id,
-        "planting_date": date.today().isoformat(),
+        "planting_date": philippine_today().isoformat(),
     }
     field.update(overrides)
     return field
@@ -54,7 +55,7 @@ def two_fields(variety_ids: dict[str, int]) -> list[dict]:
             variety_ids["RC-402"],
             field_name="Field B",
             area_ha=1.5,
-            planting_date=(date.today() + timedelta(days=10)).isoformat(),
+            planting_date=(philippine_today() + timedelta(days=10)).isoformat(),
         ),
     ]
 
@@ -86,7 +87,7 @@ def test_saves_farm_fields_and_first_cycles(
     body = response.json()
     fields = db.scalars(select(FarmField).order_by(FarmField.field_id)).all()
     cycles = db.scalars(select(CropCycle).order_by(CropCycle.cycle_id)).all()
-    today = date.today()
+    today = philippine_today()
     assert body == {
         "farm_id": body["farm_id"],
         "total_area_ha": 2.75,
@@ -163,7 +164,7 @@ def test_schedules_calendar_from_template_tasks(
 
     corn_cycle = response.json()["fields"][0]["cycle_id"]
     activities = db.scalars(select(CropActivity).order_by(CropActivity.scheduled_date)).all()
-    today = date.today()
+    today = philippine_today()
     assert [
         (a.cycle_id, a.title, a.scheduled_date, a.status, a.completed_at) for a in activities
     ] == [
@@ -257,7 +258,7 @@ def test_unknown_barangay(
 def test_planting_date_window(
     client: TestClient, db, member_token: str, barangay_id: int, two_fields: list[dict], edge: str
 ) -> None:
-    first, last = planting_window(date.today())
+    first, last = planting_window(philippine_today())
     inside = first if edge == "first" else last
     outside = first - timedelta(days=1) if edge == "first" else last + timedelta(days=1)
 

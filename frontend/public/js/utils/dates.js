@@ -4,7 +4,10 @@ import { t } from '../i18n/i18n.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Today's calendar date in the Philippines (fixed UTC+8), whatever the phone's time zone. */
+/**
+ * Today's calendar date in the Philippines (fixed UTC+8), whatever the phone's time zone;
+ * given another moment, the Philippine date of that moment.
+ */
 export function philippineToday(now = new Date()) {
   const manila = new Date(now.getTime() + 8 * 60 * 60 * 1000);
   return new Date(manila.getUTCFullYear(), manila.getUTCMonth(), manila.getUTCDate());
@@ -37,7 +40,7 @@ export function parseISODate(value) {
 
 /** 'YYYY-MM-DD' that is `offset` days from today; sample data uses it so dates stay current. */
 export function isoDateFromToday(offset) {
-  return toISODate(addDays(startOfDay(), offset));
+  return toISODate(addDays(philippineToday(), offset));
 }
 
 /** Whole days from a to b (both local dates). */
@@ -75,7 +78,7 @@ export function formatTimeAgo(date, now = new Date()) {
   const days = Math.floor(hours / 24);
   if (days < 7) return t('ago.days', { n: days });
   if (days < 35) return t('ago.weeks', { n: Math.floor(days / 7) });
-  return formatShortDate(date);
+  return formatShortDate(philippineToday(date));
 }
 
 /** '7:30 AM' from 'HH:MM'. */

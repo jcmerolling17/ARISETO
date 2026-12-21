@@ -1,6 +1,7 @@
 // frontend/public/js/data/farm-options.js
 
 import { t, hasText } from '../i18n/i18n.js';
+import { philippineToday } from '../utils/dates.js';
 
 /** The 11 Occidental Mindoro municipalities (users.municipality, BARANGAY.municipality). */
 export const MUNICIPALITIES = [
@@ -24,7 +25,7 @@ export const SEASONS = [
 ];
 
 /** The season the app suggests (Section 4): 'wet' from June to November, 'dry' otherwise. */
-export function suggestedSeason(today = new Date()) {
+export function suggestedSeason(today = philippineToday()) {
   const month = today.getMonth() + 1;
   return month >= 6 && month <= 11 ? 'wet' : 'dry';
 }

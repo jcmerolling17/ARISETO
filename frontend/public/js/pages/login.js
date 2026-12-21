@@ -186,6 +186,7 @@ function mountLogin(router, { route, formId }) {
 
   router.route(route, {
     onEnter({ state } = {}) {
+      resetPasswordVisibility(form); // its label, in this screen's language
       if (state?.identifier) identifier.value = state.identifier;
       if (state?.message) setStatus(view, state.message, state.tone || 'success');
     },

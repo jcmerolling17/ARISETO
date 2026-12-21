@@ -9,6 +9,7 @@ import { mountCalendarPages } from './pages/calendar.js';
 import { mountExpensePages } from './pages/expenses.js';
 import { mountHarvestPage } from './pages/harvest.js';
 import { mountNotificationsPage } from './pages/notifications.js';
+import { mountPastHarvestPages } from './pages/past-harvests.js';
 import { mountProfilePage } from './pages/profile.js';
 import { mountAccountPages } from './pages/account.js';
 import { mountLegalPages } from './pages/legal.js';
@@ -22,7 +23,7 @@ import { ADMIN_ROUTES, redirectForRole } from './utils/session.js';
 import { loadJSON } from './utils/store.js';
 import { mountBottomNavs } from './utils/bottom-nav.js';
 import { mountToast } from './utils/toast.js';
-import { applyI18n, t, tEn } from './i18n/i18n.js';
+import { applyI18n, keepEnglishOn, shownLanguage, t, tEn } from './i18n/i18n.js';
 import { mountLanguageSwitches } from './utils/language-switch.js';
 import { dropOtherAccounts, syncQueue } from './utils/sync.js';
 
@@ -124,6 +125,8 @@ function bootstrap() {
       'scan-result': { get title() { return t('title.scan-result'); } },
       yield: { get title() { return t('title.yield'); } },
       chatbot: { get title() { return t('title.chatbot'); } },
+      'past-harvests': { get title() { return t('title.past-harvests'); } },
+      'past-harvest-form': { get title() { return t('title.past-harvest-form'); } },
       'farm-report': { get title() { return t('title.farm-report'); } },
       'admin-login': { title: 'Admin Portal' },
       admin: { title: 'Admin Approval List' },
@@ -144,6 +147,12 @@ function bootstrap() {
   // The Admin Portal and its login use the full window width on a desktop.
   const wide = new Set([...ADMIN_ROUTES, 'admin-login']);
   router.onChange((name) => document.body.classList.toggle('is-wide', wide.has(name)));
+  // They also stay in English. The update bar is shared with the farmer screens, so it is
+  // labelled again on each change.
+  router.onChange(() => {
+    document.documentElement.lang = shownLanguage();
+    applyI18n(document.querySelector('[data-update-bar]'));
+  });
 
   applyI18n(document);
   mountLanguageSwitches();
@@ -163,8 +172,11 @@ function bootstrap() {
   mountDiseasePages(router);
   mountChatbotPage(router);
   mountFarmReportPage(router);
+  mountPastHarvestPages(router);
   mountYieldPage(router);
   mountAdminPages(router);
+  // From here on, so labels made above for the farmer screens keep the chosen language.
+  keepEnglishOn(() => wide.has(hashRoute()));
   router.start();
   // A new language redraws the screen on show; others pick it up when they open.
   window.addEventListener('ariseto:language', () => router.refresh());

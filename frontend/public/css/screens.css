@@ -3842,3 +3842,123 @@ textarea {
 .chip--select select {
   font-size: 16px;
 }
+
+/* ---------- Past Harvests (Phase 16) ---------- */
+[data-view="past-harvests"] .picker-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-view="profile"] [data-past-harvests] {
+  margin-top: var(--space-2);
+}
+
+.past-card .field-card__head {
+  align-items: flex-start;
+}
+
+.past-card .field-card__name {
+  padding-top: var(--space-1);
+  overflow-wrap: break-word;
+}
+
+.past-card__months,
+.past-card__amount {
+  margin-top: var(--space-1);
+  font-size: var(--fs-sm);
+}
+
+.past-card__amount {
+  color: var(--text-strong);
+}
+
+.past-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-strong);
+}
+
+.past-card__source {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: #fff3e0;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: #8a5200;
+}
+
+.past-card__source[data-source="written_record"] {
+  background: var(--primary-tint);
+  color: var(--primary-green-dark);
+}
+
+.qty-input--wide {
+  grid-template-columns: minmax(0, 1fr) 104px;
+}
+
+.past-total {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.source-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--space-2);
+}
+
+.source-options__label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-align: center;
+}
+
+.past-notes {
+  height: auto;
+  font-family: inherit;
+  min-height: 88px;
+  padding-block: var(--space-3);
+  resize: vertical;
+}
+
+.past-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--fs-sm);
+}
+
+.admin-dialog__actions--stack {
+  flex-direction: column;
+  align-items: center;
+}
+
+.past-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.past-groups__title {
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.admin-disease--count {
+  justify-content: space-between;
+}
+
+@media (max-width: 900px) {
+  .past-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

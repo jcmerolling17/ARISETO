@@ -4,7 +4,8 @@
  * Admin Portal (coop_admin only): the Admin Approval List (DFD 1.4; GET /admin/users with
  * role=member, GET /admin/users/counts, PATCH /admin/users/{id}/status, POST
  * /admin/users/{id}/process-deletion) and the Cooperative Report (DFD 7.6; GET
- * /admin/reports/cooperative). Every call is checked by the API; a member gets not_admin.
+ * /admin/reports/cooperative, and the all-time GET /admin/past-harvests/counts). Every call
+ * is checked by the API; a member gets not_admin.
  */
 import { ApiError, admin, auth } from '../api/client.js';
 import { TIME_ZONE } from '../api/weather.js';
@@ -36,11 +37,12 @@ const MESSAGES = {
   processText: (name) =>
     `This deactivates ${name}'s account, ends their sessions, changes the name to "Deleted Member", ` +
     'clears the email, and replaces the mobile and member numbers. Farm records are kept for ' +
-    "cooperative reports. This can't be undone.",
+    "cooperative reports, but the past harvests they recorded are deleted. This can't be undone.",
   processButton: 'Remove personal details',
   noHarvest: 'No harvest yet',
   allMunicipalities: 'All municipalities',
   current: (short) => `${short} (current)`,
+  dataSource: { written_record: 'Written record', memory: 'From memory' },
 };
 
 const ERRORS = {
@@ -401,6 +403,45 @@ function mountCooperativeReport(router) {
     }
   }
 
+  function fillCounts(section, name, rows, label = (value) => value) {
+    section.querySelector(`[data-past="${name}"]`).replaceChildren(...rows.map((row) => {
+      const item = document.createElement('li');
+      item.className = 'admin-disease admin-disease--count';
+      const text = document.createElement('span');
+      text.className = 'admin-disease__name';
+      text.textContent = label(row.name);
+      const count = document.createElement('strong');
+      count.className = 'admin-disease__count';
+      count.textContent = formatNumber(row.count, 0);
+      item.append(text, count);
+      return item;
+    }));
+  }
+
+  /** All-time past-harvest counts; the season and municipality pickers don't change them. */
+  async function loadPastHarvests() {
+    const section = view.querySelector('[data-past-section]');
+    const total = section.querySelector('[data-past-total]');
+    const groups = section.querySelector('[data-past-groups]');
+    const none = section.querySelector('[data-past-empty]');
+    setStatus(section, '');
+    try {
+      const counts = await admin.pastHarvestCounts();
+      total.textContent = formatNumber(counts.total, 0);
+      fillCounts(section, 'by_crop', counts.by_crop);
+      fillCounts(section, 'by_municipality', counts.by_municipality);
+      fillCounts(section, 'by_data_source', counts.by_data_source, (name) => MESSAGES.dataSource[name] ?? name);
+      groups.hidden = counts.total === 0;
+      none.hidden = counts.total > 0;
+    } catch (err) {
+      if (isSessionEnd(err)) return;
+      total.textContent = '–';
+      groups.hidden = true;
+      none.hidden = true;
+      setStatus(section, errorMessage(err), 'error');
+    }
+  }
+
   seasonPicker.addEventListener('change', load);
   municipalityPicker.addEventListener('change', load);
 
@@ -408,6 +449,7 @@ function mountCooperativeReport(router) {
     onEnter() {
       fillSeasonPicker();
       load();
+      loadPastHarvests();
     },
     onLeave() {
       requestId += 1;

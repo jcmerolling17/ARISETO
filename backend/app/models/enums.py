@@ -65,6 +65,13 @@ class ActivityStatus(enum.StrEnum):
     RESCHEDULED = "rescheduled"
 
 
+class PastHarvestSource(enum.StrEnum):
+    """How sure the member is of a past harvest (Phase 16)."""
+
+    WRITTEN_RECORD = "written_record"
+    MEMORY = "memory"
+
+
 class CalendarAnchor(enum.StrEnum):
     """The date a template task's day_offset counts from: the cycle's planting_date
     ('sowing') or expected_harvest_date ('harvest')."""
@@ -205,3 +212,4 @@ pathogen_type = pg_enum(PathogenType, "pathogen_type")
 treatment_type = pg_enum(TreatmentType, "treatment_type")
 result_status = pg_enum(ResultStatus, "result_status")
 chat_sender = pg_enum(ChatSender, "chat_sender")
+past_harvest_source = pg_enum(PastHarvestSource, "past_harvest_source")

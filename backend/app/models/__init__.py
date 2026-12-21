@@ -9,6 +9,7 @@ from app.models.disease import Diagnosis, Disease, Treatment
 from app.models.expense import Expense, ExpenseCategory, HarvestRecord
 from app.models.farm import Farm, FarmAssignment
 from app.models.field import FarmField
+from app.models.past_harvest import PastHarvest
 from app.models.user import User
 from app.models.weather import WeatherLog
 
@@ -32,6 +33,7 @@ __all__ = [
     "FarmField",
     "HarvestRecord",
     "Notification",
+    "PastHarvest",
     "Treatment",
     "User",
     "WeatherAlert",

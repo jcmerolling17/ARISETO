@@ -59,17 +59,27 @@ Report whether the chatbot model loads (CHATBOT_* settings in .env), its labels,
 labels have no active CHAT_INTENT row:
 
     python -m app.cli check-chatbot
+
+Export the anonymized past-harvest training dataset for the yield model (Phase 22): one CSV
+row per past harvest with its barangay and municipality, and no names, mobile numbers,
+member numbers, farm or field names, notes or database IDs. It only reads the database:
+
+    python -m app.cli export-past-harvests past_harvests.csv
 """
 
 import argparse
+import csv
 import getpass
 import logging
 import sys
+import time
+from datetime import datetime
 from pathlib import Path
 
 from pydantic import ValidationError
 
 from app.core.errors import AppError
+from app.core.seasons import PHILIPPINE_TIME
 from app.db.session import SessionLocal
 from app.schemas.admin import AdminCreate
 from app.services import (
@@ -81,6 +91,7 @@ from app.services import (
     disease_service,
     intent_service,
     intent_training,
+    past_harvest_service,
     reminder_service,
     seed_service,
     weather_fetch_service,
@@ -88,6 +99,19 @@ from app.services import (
 )
 
 LOG_FORMAT = "%(asctime)s %(levelname)s %(message)s"
+
+
+class PhilippineTimeFormatter(logging.Formatter):
+    """Log times in Philippine time, whatever the server's time zone."""
+
+    def converter(self, seconds: float | None) -> time.struct_time:
+        return datetime.fromtimestamp(seconds or 0, PHILIPPINE_TIME).timetuple()
+
+
+def _log_to_console(level: int) -> None:
+    handler = logging.StreamHandler()
+    handler.setFormatter(PhilippineTimeFormatter(LOG_FORMAT))
+    logging.basicConfig(level=level, handlers=[handler])
 
 
 def _create_admin(args: argparse.Namespace) -> int:
@@ -149,7 +173,7 @@ def _seed(_args: argparse.Namespace) -> int:
 
 def _fetch_weather(args: argparse.Namespace) -> int:
     # Failed farms are logged by reason only; the key is never printed or logged.
-    logging.basicConfig(level=logging.WARNING, format=LOG_FORMAT)
+    _log_to_console(logging.WARNING)
     farm_ids = None if args.farm_id is None else [args.farm_id]
     summary = weather_fetch_service.fetch_farms(farm_ids)
 
@@ -165,7 +189,7 @@ def _fetch_weather(args: argparse.Namespace) -> int:
 
 
 def _weather_scheduler(_args: argparse.Namespace) -> int:
-    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)
+    _log_to_console(logging.INFO)
     # One line per run from app.weather; APScheduler's own per-job lines only on problems.
     logging.getLogger("apscheduler").setLevel(logging.WARNING)
     weather_scheduler.run_forever()
@@ -173,7 +197,7 @@ def _weather_scheduler(_args: argparse.Namespace) -> int:
 
 
 def _evaluate_alerts(args: argparse.Namespace) -> int:
-    logging.basicConfig(level=logging.WARNING, format=LOG_FORMAT)
+    _log_to_console(logging.WARNING)
     farm_ids = None if args.farm_id is None else [args.farm_id]
     summary = alert_service.evaluate_farms(farm_ids)
 
@@ -202,7 +226,7 @@ def _generate_calendar(args: argparse.Namespace) -> int:
 
 
 def _send_reminders(_args: argparse.Namespace) -> int:
-    logging.basicConfig(level=logging.WARNING, format=LOG_FORMAT)
+    _log_to_console(logging.WARNING)
     with SessionLocal() as db:
         summary = reminder_service.send_due(db)
     print(f"Reminders sent: {summary.tasks} tasks, {summary.notifications} notifications.")
@@ -225,6 +249,18 @@ def _import_diseases(args: argparse.Namespace) -> int:
         f"{prefix} {result.added + result.updated} diseases ({result.added} added, "
         f"{result.updated} updated) with {result.steps} treatment steps."
     )
+    return 0
+
+
+def _export_past_harvests(args: argparse.Namespace) -> int:
+    out = Path(args.out_csv)
+    with SessionLocal() as db:
+        rows = past_harvest_service.export_rows(db)
+    with out.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=past_harvest_service.EXPORT_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"Exported {len(rows)} past harvests to {out}.")
     return 0
 
 
@@ -411,6 +447,13 @@ def main(argv: list[str] | None = None) -> int:
         "check-chatbot", help="Report whether the chatbot model loads and which labels lack a row"
     )
     check_chatbot.set_defaults(handler=_check_chatbot)
+
+    export_past = commands.add_parser(
+        "export-past-harvests",
+        help="Write the anonymized past-harvest training dataset to a CSV file (read-only)",
+    )
+    export_past.add_argument("out_csv")
+    export_past.set_defaults(handler=_export_past_harvests)
 
     args = parser.parse_args(argv)
     return args.handler(args)

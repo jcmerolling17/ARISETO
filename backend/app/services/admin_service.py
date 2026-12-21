@@ -9,6 +9,7 @@ from app.core.security import now_ms
 from app.models import Barangay, User
 from app.models.enums import AccountStatus, UserRole
 from app.schemas.admin import AdminUserItem, UserCounts
+from app.services import past_harvest_service
 
 # Stored in place of the password hash of a processed account: not an Argon2 hash, so
 # every password check against it fails, even if the account is reactivated later.
@@ -159,8 +160,8 @@ def process_deletion(db: Session, admin: User, user_id: int) -> User:
     """Process a deletion request in one transaction: deactivate the account, end its
     sessions (as a password change does), rename it "Deleted Member", clear the email and
     barangay, replace the mobile and member numbers with values that can never log in or
-    clash, and make the password unusable. Farm records stay. Processing again changes
-    nothing.
+    clash, and make the password unusable. Farm records stay; the past harvests the member
+    recorded are deleted (Phase 16). Processing again changes nothing.
 
     Errors (in this order): 404 user_not_found; 409 no_deletion_request,
     cannot_deactivate_self, last_active_admin.
@@ -192,6 +193,7 @@ def process_deletion(db: Session, admin: User, user_id: int) -> User:
     # capitals, so neither value can ever be entered by anyone.
     user.mobile_no = f"D{user.user_id}"
     user.member_no = f"deleted-{user.user_id}"
+    past_harvest_service.delete_recorded_by(db, user.user_id)
     db.commit()
     db.refresh(user)
     return user

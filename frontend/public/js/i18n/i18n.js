@@ -6,7 +6,8 @@ import { FIL } from './fil.js';
 /**
  * Interface language for farmer screens (Phase 15): English (default) or Filipino.
  * The choice is kept on the phone, so it works offline and before signing in.
- * A string missing from fil.js falls back to English. The Admin Portal stays English.
+ * A string missing from fil.js falls back to English. The Admin Portal stays English, also
+ * in text it shares with the farmer screens (see keepEnglishOn).
  */
 export const LANGUAGES = ['en', 'fil'];
 const STORAGE_KEY = 'ariseto.language';
@@ -22,6 +23,17 @@ function readSaved() {
 }
 
 let current = readSaved();
+let onEnglishScreen = () => false;
+
+/** Registers the test for screens that are always in English, whatever the language chosen. */
+export function keepEnglishOn(test) {
+  onEnglishScreen = test;
+}
+
+/** The language t() uses on the screen being shown. */
+export function shownLanguage() {
+  return onEnglishScreen() ? 'en' : current;
+}
 
 export function getLanguage() {
   return current;
@@ -33,9 +45,9 @@ function format(text, vars) {
   return text.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match));
 }
 
-/** The text for key in the current language, English when it has no Filipino text. */
+/** The text for key in the shown language, English when it has no Filipino text. */
 export function t(key, vars) {
-  const text = TABLES[current][key] ?? EN[key];
+  const text = TABLES[shownLanguage()][key] ?? EN[key];
   if (text === undefined) return key;
   return format(text, vars);
 }
@@ -89,7 +101,7 @@ export function applyI18n(root = document) {
       if (attr && key) el.setAttribute(attr, t(key));
     });
   });
-  if (root === document) document.documentElement.lang = current === 'fil' ? 'fil' : 'en';
+  if (root === document) document.documentElement.lang = shownLanguage();
 }
 
 /**
