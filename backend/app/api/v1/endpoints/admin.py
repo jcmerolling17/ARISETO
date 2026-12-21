@@ -7,6 +7,7 @@ from app.models import User
 from app.models.enums import AccountStatus, CropSeason, UserRole
 from app.schemas.admin import AdminUserItem, UserCounts, UserStatusResponse, UserStatusUpdate
 from app.schemas.alert_rule import AlertRuleItem, AlertRuleUpdate
+from app.schemas.member import AdminFarmItem
 from app.schemas.past_harvest import PastHarvestCounts
 from app.schemas.report import CooperativeReport
 from app.services import admin_service, alert_rule_service, past_harvest_service, report_service
@@ -52,6 +53,23 @@ def user_counts(_admin: User = Depends(require_admin), db: Session = Depends(get
     return admin_service.counts(db)
 
 
+@router.get("/farms", response_model=list[AdminFarmItem])
+def list_farms(
+    q: str | None = Query(None, max_length=100),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    _admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> list[AdminFarmItem]:
+    """Farms by name with their owners, other members and roles, and the number of pending
+    invitations (Phase 17B); read-only, no mobile numbers. q matches the farm name or a
+    member's name. Cooperative administrators only.
+
+    Errors: 401 not_authenticated; 403 account_deactivated, not_admin.
+    """
+    return admin_service.list_farms(db, q=q, limit=limit, offset=offset)
+
+
 @router.get("/past-harvests/counts", response_model=PastHarvestCounts)
 def past_harvest_counts(
     _admin: User = Depends(require_admin), db: Session = Depends(get_db)
@@ -71,7 +89,8 @@ def process_deletion(
     db: Session = Depends(get_db),
 ) -> UserStatusResponse:
     """Process a member's deletion request: deactivate the account, end its sessions and
-    remove its personal details; farm records stay. Processing again changes nothing.
+    remove its personal details; farm records stay, and the member leaves every farm (a farm
+    whose only owner they were is left with no owner). Processing again changes nothing.
     Cooperative administrators only.
 
     Errors: 401 not_authenticated; 403 account_deactivated, not_admin; 404 user_not_found;

@@ -94,8 +94,9 @@ def test_processing_removes_personal_details_and_ends_sessions(
         login = client.post("/api/v1/auth/login", json=body)
         assert login.json() == {"detail": {"code": "invalid_credentials"}}
 
-    # The farm records stay for cooperative reports.
-    assert db.scalar(
+    # The farm records stay for cooperative reports; the member leaves the farm (Phase 17B),
+    # which is left with no owner.
+    assert not db.scalar(
         select(func.count()).select_from(FarmAssignment).where(FarmAssignment.user_id == user_id)
     )
     assert (

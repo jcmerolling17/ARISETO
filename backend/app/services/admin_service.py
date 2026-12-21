@@ -6,10 +6,11 @@ from sqlalchemy.orm import Session
 from app.core.constants import DELETED_MOBILE_PATTERN
 from app.core.errors import AppError
 from app.core.security import now_ms
-from app.models import Barangay, User
-from app.models.enums import AccountStatus, UserRole
+from app.models import Barangay, Farm, FarmAssignment, FarmInvitation, User
+from app.models.enums import AccountStatus, FarmRole, InvitationStatus, UserRole
 from app.schemas.admin import AdminUserItem, UserCounts
-from app.services import past_harvest_service
+from app.schemas.member import AdminFarmItem, AdminFarmWorker
+from app.services import member_service, past_harvest_service
 
 # Stored in place of the password hash of a processed account: not an Argon2 hash, so
 # every password check against it fails, even if the account is reactivated later.
@@ -161,7 +162,9 @@ def process_deletion(db: Session, admin: User, user_id: int) -> User:
     sessions (as a password change does), rename it "Deleted Member", clear the email and
     barangay, replace the mobile and member numbers with values that can never log in or
     clash, and make the password unusable. Farm records stay; the past harvests the member
-    recorded are deleted (Phase 16). Processing again changes nothing.
+    recorded are deleted (Phase 16), and the member leaves every farm and their pending
+    invitations are cancelled (Phase 17B). A farm whose only owner they were is left with no
+    owner. Processing again changes nothing.
 
     Errors (in this order): 404 user_not_found; 409 no_deletion_request,
     cannot_deactivate_self, last_active_admin.
@@ -194,6 +197,70 @@ def process_deletion(db: Session, admin: User, user_id: int) -> User:
     user.mobile_no = f"D{user.user_id}"
     user.member_no = f"deleted-{user.user_id}"
     past_harvest_service.delete_recorded_by(db, user.user_id)
+    member_service.remove_account(db, user)
     db.commit()
     db.refresh(user)
     return user
+
+
+def list_farms(
+    db: Session, *, q: str | None = None, limit: int = 50, offset: int = 0
+) -> list[AdminFarmItem]:
+    """Farms by name (then farm_id) with their owners, other members and pending invitation
+    count (Phase 17B); no mobile numbers. q matches the farm name or a member's name."""
+    member_service.expire_overdue(db)
+    db.commit()
+    query = select(Farm, Barangay).join(Barangay, Barangay.barangay_id == Farm.barangay_id)
+    if q and q.strip():
+        pattern = _like(q.strip())
+        full_name = User.first_name + " " + User.last_name
+        members = (
+            select(FarmAssignment.farm_id)
+            .join(User, User.user_id == FarmAssignment.user_id)
+            .where(full_name.ilike(pattern, escape="\\"))
+        )
+        query = query.where(
+            or_(Farm.farm_name.ilike(pattern, escape="\\"), Farm.farm_id.in_(members))
+        )
+    farms = db.execute(
+        query.order_by(func.lower(Farm.farm_name), Farm.farm_id).limit(limit).offset(offset)
+    ).all()
+    farm_ids = [farm.farm_id for farm, _ in farms]
+    owners: dict[int, list[str]] = {farm_id: [] for farm_id in farm_ids}
+    workers: dict[int, list[AdminFarmWorker]] = {farm_id: [] for farm_id in farm_ids}
+    pending: dict[int, int] = {}
+    if farm_ids:
+        rows = db.execute(
+            select(FarmAssignment.farm_id, FarmAssignment.role_on_farm, User)
+            .join(User, User.user_id == FarmAssignment.user_id)
+            .where(FarmAssignment.farm_id.in_(farm_ids))
+            .order_by(FarmAssignment.assigned_at, FarmAssignment.assignment_id)
+        )
+        for farm_id, role, member in rows:
+            name = member_service.full_name(member)
+            if role == FarmRole.OWNER:
+                owners[farm_id].append(name)
+            else:
+                workers[farm_id].append(AdminFarmWorker(name=name, role_on_farm=role))
+        pending = dict(
+            db.execute(
+                select(FarmInvitation.farm_id, func.count())
+                .where(
+                    FarmInvitation.farm_id.in_(farm_ids),
+                    FarmInvitation.status == InvitationStatus.PENDING,
+                )
+                .group_by(FarmInvitation.farm_id)
+            ).all()
+        )
+    return [
+        AdminFarmItem(
+            farm_id=farm.farm_id,
+            farm_name=farm.farm_name,
+            barangay_name=barangay.barangay_name,
+            municipality=barangay.municipality,
+            owners=owners[farm.farm_id],
+            workers=workers[farm.farm_id],
+            pending_invitations=pending.get(farm.farm_id, 0),
+        )
+        for farm, barangay in farms
+    ]

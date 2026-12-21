@@ -10,6 +10,7 @@ import { mountExpensePages } from './pages/expenses.js';
 import { mountHarvestPage } from './pages/harvest.js';
 import { mountNotificationsPage } from './pages/notifications.js';
 import { mountPastHarvestPages } from './pages/past-harvests.js';
+import { mountMemberPages } from './pages/members.js';
 import { mountProfilePage } from './pages/profile.js';
 import { mountAccountPages } from './pages/account.js';
 import { mountLegalPages } from './pages/legal.js';
@@ -128,9 +129,13 @@ function bootstrap() {
       'past-harvests': { get title() { return t('title.past-harvests'); } },
       'past-harvest-form': { get title() { return t('title.past-harvest-form'); } },
       'farm-report': { get title() { return t('title.farm-report'); } },
+      'join-farm': { get title() { return t('title.join-farm'); } },
+      'farm-members': { get title() { return t('title.farm-members'); } },
+      'farm-member-add': { get title() { return t('title.farm-member-add'); } },
       'admin-login': { title: 'Admin Portal' },
       admin: { title: 'Admin Approval List' },
       'admin-report': { title: 'Cooperative Report' },
+      'admin-farms': { title: 'Farms' },
     },
   });
 
@@ -173,6 +178,7 @@ function bootstrap() {
   mountChatbotPage(router);
   mountFarmReportPage(router);
   mountPastHarvestPages(router);
+  mountMemberPages(router);
   mountYieldPage(router);
   mountAdminPages(router);
   // From here on, so labels made above for the farmer screens keep the chosen language.

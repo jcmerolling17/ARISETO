@@ -37,13 +37,20 @@ _CLIENT_UUID_CONSTRAINT = "uq_expense_client_uuid"
 
 @dataclass(frozen=True)
 class SeasonFilter:
-    """A farm, the caller's role on it, one season, and optionally one of its fields."""
+    """A farm, the caller's role on it, one season, and optionally one of its fields.
+    user_id is the caller: a member who is not an owner sees and totals only the expenses
+    they recorded themselves (Phase 17B)."""
 
     farm_id: int
     role: FarmRole
     season: CropSeason
     season_year: int
     field_id: int | None
+    user_id: int | None = None
+
+    @property
+    def own_only(self) -> bool:
+        return self.role != FarmRole.OWNER
 
 
 def list_categories(db: Session) -> list[ExpenseCategoryOut]:
@@ -75,7 +82,7 @@ def resolve_filter(
         field_farm = db.scalar(select(FarmField.farm_id).where(FarmField.field_id == field_id))
         if field_farm != farm_id:
             raise AppError(422, "field_not_in_farm")
-    return SeasonFilter(farm_id, role, season, season_year, field_id)
+    return SeasonFilter(farm_id, role, season, season_year, field_id, user.user_id)
 
 
 def season_cycle_ids(db: Session, where: SeasonFilter) -> list[int]:
@@ -95,12 +102,15 @@ def season_cycle_ids(db: Session, where: SeasonFilter) -> list[int]:
 
 
 def _season_expenses(where: SeasonFilter):
-    """Expense rows of the farm and season; with a field, only that field's expenses."""
+    """Expense rows of the farm and season; with a field, only that field's expenses. For a
+    member who is not an owner, only the expenses they recorded."""
     query = select(Expense).where(
         Expense.farm_id == where.farm_id,
         Expense.season == where.season,
         Expense.season_year == where.season_year,
     )
+    if where.own_only:
+        query = query.where(Expense.recorded_by == where.user_id)
     if where.field_id is not None:
         query = query.join(CropCycle, CropCycle.cycle_id == Expense.cycle_id).where(
             CropCycle.field_id == where.field_id
@@ -109,7 +119,8 @@ def _season_expenses(where: SeasonFilter):
 
 
 def list_expenses(db: Session, user: User, where: SeasonFilter) -> list[ExpenseItem]:
-    """Newest expense_date first, then the newest entry."""
+    """Newest expense_date first, then the newest entry. Owners get all of the farm's
+    expenses; other members only their own."""
     base = _season_expenses(where).subquery()
     rows = db.execute(
         select(
@@ -255,7 +266,8 @@ def delete_expense(db: Session, user: User, expense_id: int) -> None:
 
 def summary(db: Session, where: SeasonFilter) -> SeasonSummary:
     """Totals for the season. With a field, only that field's expenses and harvests count and
-    whole-farm expenses are left out."""
+    whole-farm expenses are left out. For a member who is not an owner, the totals are of
+    their own expenses only, and the farm's income and net profit are left out (null)."""
     expenses = _season_expenses(where).subquery()
     by_category = dict(
         db.execute(
@@ -271,6 +283,23 @@ def summary(db: Session, where: SeasonFilter) -> SeasonSummary:
                 expenses.c.cycle_id.is_(None)
             )
         )
+    categories = db.scalars(select(ExpenseCategory).order_by(ExpenseCategory.category_id))
+    total = sum(by_category.values(), Decimal(0))
+    by_category_out = [
+        CategoryAmount(category_name=c.category_name, amount_php=by_category.get(c.category_id, 0))
+        for c in categories
+    ]
+    if where.own_only:
+        return SeasonSummary(
+            season=where.season,
+            season_year=where.season_year,
+            total_expenses_php=total,
+            whole_farm_expenses_php=whole_farm,
+            by_category=by_category_out,
+            gross_income_php=None,
+            net_profit_php=None,
+            own_only=True,
+        )
     cycle_ids = season_cycle_ids(db, where)
     gross = Decimal(0)
     if cycle_ids:
@@ -279,19 +308,12 @@ def summary(db: Session, where: SeasonFilter) -> SeasonSummary:
                 HarvestRecord.cycle_id.in_(cycle_ids)
             )
         )
-    categories = db.scalars(select(ExpenseCategory).order_by(ExpenseCategory.category_id))
-    total = sum(by_category.values(), Decimal(0))
     return SeasonSummary(
         season=where.season,
         season_year=where.season_year,
         total_expenses_php=total,
         whole_farm_expenses_php=whole_farm,
-        by_category=[
-            CategoryAmount(
-                category_name=c.category_name, amount_php=by_category.get(c.category_id, 0)
-            )
-            for c in categories
-        ],
+        by_category=by_category_out,
         gross_income_php=gross,
         net_profit_php=gross - total,
     )

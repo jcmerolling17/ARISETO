@@ -3962,3 +3962,524 @@ textarea {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- Farm members (Phase 17B) ---------- */
+
+/* Setup start: two choices and a small "Set up later" link. */
+.setup-choice__label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.setup-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgba(12, 40, 20, 0.06);
+  color: var(--text-strong);
+  text-decoration: none;
+}
+
+.setup-choice:hover {
+  border-color: var(--primary-green);
+}
+
+.setup-choice:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.setup-choice__icon {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  color: var(--primary-green);
+}
+
+.setup-choice__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setup-choice__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.setup-choice__hint {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.setup-choice__chevron {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted);
+}
+
+.setup-later {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+}
+
+.setup-later svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Join a farm */
+.join-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.join-card__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--primary-tint);
+  color: var(--primary-green-dark);
+}
+
+.join-card__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.join-card__ask {
+  font-size: var(--fs-sm);
+  color: var(--text-strong);
+}
+
+.join-card__mobile {
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--primary-green-dark);
+}
+
+.join-card__text {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* Farm members list */
+.member-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgba(12, 40, 20, 0.06);
+}
+
+.member-row__avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary-tint);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--primary-green-dark);
+}
+
+.member-row__avatar--pending {
+  background: var(--app-bg);
+  color: var(--text-muted);
+}
+
+.member-row__avatar svg {
+  width: 20px;
+  height: 20px;
+}
+
+.member-row__body {
+  flex: 1 1 9rem; /* a long action button goes to its own line instead of squeezing this */
+  min-width: 0;
+}
+
+.member-row__name {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-strong);
+  overflow-wrap: break-word;
+}
+
+.member-row__you {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.member-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-1);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.member-row__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--danger);
+  cursor: pointer;
+}
+
+.member-row__action svg {
+  width: 16px;
+  height: 16px;
+}
+
+.member-pending .section-title {
+  margin-top: var(--space-2);
+}
+
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--app-bg);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.role-chip[data-role="owner"] {
+  background: var(--primary-tint);
+  color: var(--primary-green-dark);
+}
+
+/* Add member: two role cards */
+.role-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.role-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-strong);
+  cursor: pointer;
+}
+
+.role-option:has(:checked) {
+  border-color: var(--primary-green);
+  background: var(--primary-tint);
+}
+
+.role-option:has(:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.role-option__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.role-option:has(:checked) .role-option__title {
+  color: var(--primary-green-dark);
+}
+
+.role-option__hint {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* Profile: the current farm, its owners and the switcher */
+.farm-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgba(12, 40, 20, 0.06);
+}
+
+.farm-card__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary-tint);
+  color: var(--primary-green-dark);
+}
+
+.farm-card__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.farm-card__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.farm-card__label {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.farm-card__name {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.farm-card__owners {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.farm-card__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--primary-green);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--primary-green-dark);
+  cursor: pointer;
+}
+
+.farm-card__switch svg {
+  width: 16px;
+  height: 16px;
+}
+
+.farm-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.farm-option {
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  color: var(--text-strong);
+  cursor: pointer;
+}
+
+.farm-option[aria-current="true"] {
+  border-color: var(--primary-green);
+  background: var(--primary-tint);
+  font-weight: 600;
+  color: var(--primary-green-dark);
+}
+
+.setting-row--danger,
+.setting-row--danger .setting-row__icon {
+  color: var(--danger);
+}
+
+/* Home: invitations */
+.invites {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.invite-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-left: 4px solid var(--primary-green);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 2px 10px rgba(12, 40, 20, 0.07);
+}
+
+.invite-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--primary-green-dark);
+}
+
+.invite-card__title svg {
+  width: 18px;
+  height: 18px;
+}
+
+.invite-card__text {
+  font-size: var(--fs-sm);
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.invite-card__note {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.invite-card__actions,
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.invite-card__actions .btn,
+.notice-actions .btn {
+  flex: 1 1 120px;
+  min-height: 44px;
+}
+
+/* Notifications: Accept and Decline under an invitation */
+.notice-actions {
+  margin-top: var(--space-2);
+  padding-inline: var(--space-3);
+}
+
+.notice-actions__status {
+  flex-basis: 100%;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Farm Expenses and Calendar: which farm is shown, for members of two or more farms */
+.farm-chip {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--primary-tint);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--primary-green-dark);
+  overflow-wrap: anywhere;
+}
+
+/* A worker sees only the expenses they recorded. */
+.own-note {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--primary-tint);
+  font-size: var(--fs-xs);
+  color: var(--primary-green-dark);
+}
+
+.money-grid:not(:has(.money-card:not([hidden]) ~ .money-card:not([hidden]))) .money-card {
+  grid-column: 1 / -1;
+}
+
+/* Setup start: the preview card's labels wrap instead of running into each other (Filipino). */
+.farm-stat__label,
+.farm-stat__value {
+  white-space: normal;
+  line-height: 1.3;
+}
+
+/* Admin Portal: Farms */
+.admin-bar__nav {
+  flex-wrap: wrap;
+}
+
+.admin-table--farms {
+  --admin-columns: 1.4fr 1.3fr 1.5fr 0.8fr;
+}
+
+.admin-row--farm {
+  align-items: start;
+}
+
+.admin-farm__names {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-farm__none {
+  color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .admin-row--farm [role="cell"][data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+}

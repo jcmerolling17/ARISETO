@@ -9,7 +9,7 @@
  * phone then downloads the new files into a new cache, the app offers "Reload", and the
  * old cache is deleted when the new version takes over.
  */
-const VERSION = 15;
+const VERSION = 16;
 const SHELL_CACHE = `ariseto-shell-v${VERSION}`;
 const FONT_CACHE = 'ariseto-fonts';
 const SYNC_TAG = 'ariseto-sync';
@@ -43,6 +43,7 @@ const SHELL = [
   'js/pages/harvest.js',
   'js/pages/legal.js',
   'js/pages/login.js',
+  'js/pages/members.js',
   'js/pages/notifications.js',
   'js/pages/past-harvests.js',
   'js/pages/profile.js',
@@ -51,11 +52,13 @@ const SHELL = [
   'js/pages/yield.js',
   'js/utils/barangay-picker.js',
   'js/utils/bottom-nav.js',
+  'js/utils/confirm-dialog.js',
   'js/utils/dates.js',
   'js/utils/farm.js',
   'js/utils/form.js',
   'js/utils/offline-store.js',
   'js/utils/offline-ui.js',
+  'js/utils/roles.js',
   'js/utils/language-switch.js',
   'js/utils/saved-farm.js',
   'js/utils/session.js',

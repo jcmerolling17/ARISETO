@@ -7,9 +7,10 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models import Notification, User
+from app.models import Barangay, Farm, FarmInvitation, Notification, User
 from app.models.enums import NotificationType
 from app.schemas.notification import (
+    NotificationInvitation,
     NotificationItem,
     NotificationList,
     NotificationRead,
@@ -36,15 +37,84 @@ def list_notifications(
         query.order_by(Notification.created_at.desc(), Notification.notification_id.desc())
         .limit(limit)
         .offset(offset)
-    )
+    ).all()
     unread = db.scalar(
         select(func.count()).where(
             Notification.user_id == user.user_id, Notification.read_at.is_(None)
         )
     )
-    return NotificationList(
-        unread_count=unread, items=[NotificationItem.model_validate(row) for row in rows]
+    return NotificationList(unread_count=unread, items=_with_farm_details(db, rows))
+
+
+def _with_farm_details(db: Session, rows: list[Notification]) -> list[NotificationItem]:
+    """Each notification with its farm's name and, for the invitation types, the invitation
+    (Phase 17B)."""
+    from app.services.member_service import expire_overdue  # it imports farm_service
+
+    farm_ids = {row.farm_id for row in rows if row.farm_id is not None}
+    invitation_ids = {row.invitation_id for row in rows if row.invitation_id is not None}
+    farm_names = dict(
+        db.execute(select(Farm.farm_id, Farm.farm_name).where(Farm.farm_id.in_(farm_ids))).all()
+        if farm_ids
+        else []
     )
+    invitations: dict[int, tuple] = {}
+    if invitation_ids:
+        expire_overdue(db)
+        db.commit()
+        inviter = User.__table__.alias("inviter")
+        invited = User.__table__.alias("invited")
+        for invitation, farm, barangay, by_first, by_last, first, last in db.execute(
+            select(
+                FarmInvitation,
+                Farm,
+                Barangay,
+                inviter.c.first_name,
+                inviter.c.last_name,
+                invited.c.first_name,
+                invited.c.last_name,
+            )
+            .join(Farm, Farm.farm_id == FarmInvitation.farm_id)
+            .join(Barangay, Barangay.barangay_id == Farm.barangay_id)
+            .join(inviter, inviter.c.user_id == FarmInvitation.invited_by)
+            .join(invited, invited.c.user_id == FarmInvitation.invited_user_id)
+            .where(FarmInvitation.invitation_id.in_(invitation_ids))
+        ):
+            invitations[invitation.invitation_id] = (
+                invitation,
+                farm,
+                barangay,
+                f"{by_first} {by_last}".strip(),
+                f"{first} {last}".strip(),
+            )
+
+    items = []
+    for row in rows:
+        item = NotificationItem.model_validate(row)
+        item.farm_name = farm_names.get(row.farm_id)
+        found = invitations.get(row.invitation_id)
+        if found is not None:
+            invitation, farm, barangay, inviter_name, invited_name = found
+            label = None
+            if row.type == NotificationType.INVITATION_ACCEPTED:
+                label = invited_name
+            elif row.type == NotificationType.INVITATION_DECLINED:
+                # A processed deletion replaces the number; show the account's new name.
+                typed = invitation.invited_mobile_no
+                label = typed if typed.startswith("+") else invited_name
+            item.invitation = NotificationInvitation(
+                invitation_id=invitation.invitation_id,
+                status=invitation.status,
+                role_on_farm=invitation.role_on_farm,
+                farm_name=farm.farm_name,
+                barangay_name=barangay.barangay_name,
+                municipality=barangay.municipality,
+                invited_by_name=inviter_name,
+                expires_at=invitation.expires_at,
+                member_label=label,
+            )
+        items.append(item)
+    return items
 
 
 def mark_read(

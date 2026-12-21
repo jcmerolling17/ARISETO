@@ -231,9 +231,13 @@ def test_list_is_the_seasons_harvests_newest_first(
         client, member_token, farm.cycle_ids["Field A"], _body(harvest_date="2026-09-20")
     ).json()
 
-    rows = _list(client, worker_token, farm.farm_id, season="wet", season_year=2026).json()
+    rows = _list(client, member_token, farm.farm_id, season="wet", season_year=2026).json()
 
     assert [row["harvest_id"] for row in rows] == [newer["harvest_id"], older["harvest_id"]]
+    # Phase 17B: harvest income is part of the farm's totals; workers don't see it.
+    as_worker = _list(client, worker_token, farm.farm_id, season="wet", season_year=2026)
+    assert as_worker.status_code == 403
+    assert as_worker.json() == {"detail": {"code": "not_farm_owner"}}
     assert rows[0] == {
         "harvest_id": newer["harvest_id"],
         "cycle_id": farm.cycle_ids["Field A"],

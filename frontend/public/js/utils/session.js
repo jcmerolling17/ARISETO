@@ -4,7 +4,7 @@ import { auth } from '../api/client.js';
 import { loadJSON, saveJSON } from './store.js';
 
 /** Screens only a cooperative administrator uses (the Admin Portal). */
-export const ADMIN_ROUTES = new Set(['admin', 'admin-report']);
+export const ADMIN_ROUTES = new Set(['admin', 'admin-report', 'admin-farms']);
 
 /** Screens anyone may open, signed in or not. */
 const OPEN_ROUTES = new Set(['welcome', 'signup', 'terms', 'privacy', 'login', 'admin-login']);

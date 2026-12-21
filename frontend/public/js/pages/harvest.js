@@ -16,7 +16,7 @@ import {
   focusFirstInvalid,
   bindLiveErrorClearing,
 } from '../utils/form.js';
-import { loadFirstFarm, showSeasonNext } from './expenses.js';
+import { loadCurrentFarm, showSeasonNext } from './expenses.js';
 import { OFFLINE_MESSAGES, isOffline } from '../utils/offline-ui.js';
 import { messages, t } from '../i18n/i18n.js';
 
@@ -160,7 +160,7 @@ export function mountHarvestPage(router) {
     const loadStatus = view.querySelector('[data-load-status]');
     loadStatus.textContent = '';
     try {
-      const { farm, fields } = await loadFirstFarm();
+      const { farm, fields } = await loadCurrentFarm();
       // Only the farm owner records harvests; others go back to Farm Expenses.
       if (farm && farm.role_on_farm !== 'owner') {
         router.navigate('expenses', { replace: true });

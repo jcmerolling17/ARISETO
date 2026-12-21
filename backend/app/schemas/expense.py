@@ -75,12 +75,15 @@ class CategoryAmount(BaseModel):
 
 
 class SeasonSummary(BaseModel):
-    """GET /farms/{farm_id}/summary body; net_profit_php is computed on request."""
+    """GET /farms/{farm_id}/summary body; net_profit_php is computed on request. own_only is
+    true for a member who is not an owner: the totals are of the expenses they recorded, and
+    gross_income_php and net_profit_php are null (Phase 17B)."""
 
     season: CropSeason
     season_year: int
     total_expenses_php: float
     whole_farm_expenses_php: float
     by_category: list[CategoryAmount]
-    gross_income_php: float
-    net_profit_php: float
+    gross_income_php: float | None
+    net_profit_php: float | None
+    own_only: bool = False

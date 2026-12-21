@@ -9,6 +9,7 @@ import { ApiError, farms } from '../api/client.js';
 import { formatPeso } from '../utils/farm.js';
 import { setStatus } from '../utils/form.js';
 import { seasonChoices } from './expenses.js';
+import { pickCurrentFarm } from '../utils/saved-farm.js';
 import { messages, t } from '../i18n/i18n.js';
 
 const MESSAGES = messages('report');
@@ -132,7 +133,7 @@ export function mountFarmReportPage(router) {
       if (!farm) {
         const list = await farms.list();
         if (id !== requestId) return;
-        farm = Array.isArray(list) ? list[0] ?? null : null;
+        farm = pickCurrentFarm(Array.isArray(list) ? list : []);
       }
       if (!farm) {
         subtitle.textContent = '';

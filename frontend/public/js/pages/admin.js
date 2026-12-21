@@ -3,9 +3,10 @@
 /**
  * Admin Portal (coop_admin only): the Admin Approval List (DFD 1.4; GET /admin/users with
  * role=member, GET /admin/users/counts, PATCH /admin/users/{id}/status, POST
- * /admin/users/{id}/process-deletion) and the Cooperative Report (DFD 7.6; GET
- * /admin/reports/cooperative, and the all-time GET /admin/past-harvests/counts). Every call
- * is checked by the API; a member gets not_admin.
+ * /admin/users/{id}/process-deletion), the Cooperative Report (DFD 7.6; GET
+ * /admin/reports/cooperative, and the all-time GET /admin/past-harvests/counts) and Farms
+ * (Phase 17B; GET /admin/farms: each farm's members and roles, read-only, no mobile numbers).
+ * Every call is checked by the API; a member gets not_admin.
  */
 import { ApiError, admin, auth } from '../api/client.js';
 import { TIME_ZONE } from '../api/weather.js';
@@ -37,12 +38,17 @@ const MESSAGES = {
   processText: (name) =>
     `This deactivates ${name}'s account, ends their sessions, changes the name to "Deleted Member", ` +
     'clears the email, and replaces the mobile and member numbers. Farm records are kept for ' +
-    "cooperative reports, but the past harvests they recorded are deleted. This can't be undone.",
+    'cooperative reports, but the past harvests they recorded are deleted and they are removed from ' +
+    "their farms; a farm they were the only owner of is left with no owner. This can't be undone.",
   processButton: 'Remove personal details',
   noHarvest: 'No harvest yet',
   allMunicipalities: 'All municipalities',
   current: (short) => `${short} (current)`,
   dataSource: { written_record: 'Written record', memory: 'From memory' },
+  noFarms: 'No farms found.',
+  noOwner: 'No owner',
+  none: 'None',
+  roles: { owner: 'Owner', worker: 'Worker', operator: 'Operator', tenant: 'Tenant' },
 };
 
 const ERRORS = {
@@ -457,7 +463,100 @@ function mountCooperativeReport(router) {
   });
 }
 
+/* ---------- Farms (Phase 17B) ---------- */
+
+function nameList(items) {
+  const list = document.createElement('ul');
+  list.className = 'admin-farm__names';
+  list.replaceChildren(...items.map((text) => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    return item;
+  }));
+  return list;
+}
+
+function farmRow(tpl, farm) {
+  const row = tpl.cloneNode(true);
+  row.querySelector('[data-name]').textContent = farm.farm_name;
+  row.querySelector('[data-place]').textContent = `Brgy. ${farm.barangay_name}, ${farm.municipality}`;
+  const owners = row.querySelector('[data-owners]');
+  if (farm.owners.length) owners.append(nameList(farm.owners));
+  else {
+    const chip = document.createElement('span');
+    chip.className = 'status-chip';
+    chip.dataset.status = 'deactivated';
+    chip.textContent = MESSAGES.noOwner;
+    owners.append(chip);
+  }
+  const workers = row.querySelector('[data-workers]');
+  if (farm.workers.length) {
+    workers.append(nameList(farm.workers.map((w) => `${w.name} (${MESSAGES.roles[w.role_on_farm] ?? w.role_on_farm})`)));
+  } else {
+    const none = document.createElement('span');
+    none.className = 'admin-farm__none';
+    none.textContent = MESSAGES.none;
+    workers.append(none);
+  }
+  row.querySelector('[data-pending]').textContent = Number(farm.pending_invitations).toLocaleString('en-PH');
+  return row;
+}
+
+function mountFarms(router) {
+  const view = document.querySelector('[data-view="admin-farms"]');
+  const list = view.querySelector('[data-farm-list]');
+  const empty = view.querySelector('[data-farm-empty]');
+  const more = view.querySelector('[data-load-more]');
+  const search = view.querySelector('[data-farm-search]');
+  const tpl = view.querySelector('template[data-farm-tpl]').content.firstElementChild;
+  let offset = 0;
+  let requestId = 0;
+  let searchTimer = 0;
+
+  mountPortalChrome(router, view, 'admin-farms');
+
+  async function load({ append = false } = {}) {
+    const id = (requestId += 1);
+    if (!append) offset = 0;
+    setStatus(view, '');
+    try {
+      const page = (await admin.farms({ q: search.value.trim() || undefined, limit: PAGE_SIZE, offset })) ?? [];
+      if (id !== requestId) return;
+      const rows = page.map((farm) => farmRow(tpl, farm));
+      if (append) list.append(...rows);
+      else list.replaceChildren(...rows);
+      offset += page.length;
+      more.hidden = page.length < PAGE_SIZE;
+      empty.textContent = MESSAGES.noFarms;
+      empty.hidden = list.children.length > 0;
+    } catch (err) {
+      if (id !== requestId || isSessionEnd(err)) return;
+      if (!append) list.replaceChildren();
+      more.hidden = true;
+      empty.hidden = true;
+      setStatus(view, errorMessage(err), 'error');
+    }
+  }
+
+  search.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => load(), SEARCH_DELAY_MS);
+  });
+  more.addEventListener('click', () => load({ append: true }));
+
+  router.route('admin-farms', {
+    onEnter() {
+      load();
+    },
+    onLeave() {
+      requestId += 1;
+      clearTimeout(searchTimer);
+    },
+  });
+}
+
 export function mountAdminPages(router) {
   mountApprovalList(router);
   mountCooperativeReport(router);
+  mountFarms(router);
 }
