@@ -1,10 +1,11 @@
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
+from app.core.seasons import philippine_today
 from app.models import Crop, CropCycle, Farm, FarmAssignment, FarmField, User
 from app.models.enums import AccountStatus, CycleStatus, FarmRole
 from app.services.farm_service import planting_window
@@ -23,7 +24,7 @@ def farm_id(client: TestClient, member_token: str, barangay_id: int, variety_ids
                 "field_name": "Field A",
                 "area_ha": 1.25,
                 "variety_id": variety_ids["NK6410"],
-                "planting_date": date.today().isoformat(),
+                "planting_date": philippine_today().isoformat(),
             }
         ],
     }
@@ -40,7 +41,7 @@ def payload(variety_ids) -> dict:
         "area_ha": 1.5,
         "variety_id": variety_ids["RC-402"],
         "season": "dry",
-        "planting_date": date.today().isoformat(),
+        "planting_date": philippine_today().isoformat(),
     }
 
 
@@ -66,7 +67,7 @@ def test_adds_field_with_first_cycle_and_grows_the_farm(
     assert response.status_code == 201
     field = db.scalar(select(FarmField).where(FarmField.field_name == "Field B"))
     cycle = db.scalar(select(CropCycle).where(CropCycle.field_id == field.field_id))
-    today = date.today()
+    today = philippine_today()
     assert response.json() == {
         "field_id": field.field_id,
         "cycle_id": cycle.cycle_id,
@@ -86,7 +87,7 @@ def test_adds_field_with_first_cycle_and_grows_the_farm(
 def test_future_sowing_opens_a_planned_cycle_with_target(
     client: TestClient, db, member_token: str, farm_id: int, payload: dict, variety_ids
 ) -> None:
-    sown = date.today() + timedelta(days=30)
+    sown = philippine_today() + timedelta(days=30)
     payload.update(
         variety_id=variety_ids["C4-GREEN"], planting_date=sown.isoformat(), target_yield_t_ha=5.5
     )
@@ -113,7 +114,7 @@ def test_field_names_are_unique_per_farm_ignoring_case(
 def test_planting_date_window(
     client: TestClient, db, member_token: str, farm_id: int, payload: dict, edge: str
 ) -> None:
-    first, last = planting_window(date.today())
+    first, last = planting_window(philippine_today())
     outside = first - timedelta(days=1) if edge == "first" else last + timedelta(days=1)
     payload["planting_date"] = outside.isoformat()
     response = client.post(_url(farm_id), json=payload, headers=auth_header(member_token))
@@ -226,7 +227,7 @@ def _second_member_token(client: TestClient, db) -> tuple[User, str]:
 def test_lists_fields_with_their_current_cycle(
     client: TestClient, member_token: str, farm_id: int, payload: dict
 ) -> None:
-    sown = date.today() + timedelta(days=10)
+    sown = philippine_today() + timedelta(days=10)
     payload["planting_date"] = sown.isoformat()
     client.post(_url(farm_id), json=payload, headers=auth_header(member_token))
 
@@ -240,8 +241,8 @@ def test_lists_fields_with_their_current_cycle(
     assert cycle["crop_name"] == "Corn"
     assert cycle["variety_name"] == "NK6410"
     assert cycle["season"] == "wet"
-    assert cycle["planting_date"] == date.today().isoformat()
-    assert cycle["expected_harvest_date"] == (date.today() + timedelta(days=90)).isoformat()
+    assert cycle["planting_date"] == philippine_today().isoformat()
+    assert cycle["expected_harvest_date"] == (philippine_today() + timedelta(days=90)).isoformat()
     assert cycle["status"] == "active"
     assert set(cycle) == {
         "cycle_id",

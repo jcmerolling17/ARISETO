@@ -7,8 +7,9 @@ from app.models import User
 from app.models.enums import AccountStatus, CropSeason, UserRole
 from app.schemas.admin import AdminUserItem, UserCounts, UserStatusResponse, UserStatusUpdate
 from app.schemas.alert_rule import AlertRuleItem, AlertRuleUpdate
+from app.schemas.past_harvest import PastHarvestCounts
 from app.schemas.report import CooperativeReport
-from app.services import admin_service, alert_rule_service, report_service
+from app.services import admin_service, alert_rule_service, past_harvest_service, report_service
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -49,6 +50,18 @@ def user_counts(_admin: User = Depends(require_admin), db: Session = Depends(get
     Errors: 401 not_authenticated; 403 account_deactivated, not_admin.
     """
     return admin_service.counts(db)
+
+
+@router.get("/past-harvests/counts", response_model=PastHarvestCounts)
+def past_harvest_counts(
+    _admin: User = Depends(require_admin), db: Session = Depends(get_db)
+) -> PastHarvestCounts:
+    """All-time past-harvest records (Phase 16): the total, and counts by crop, by the farm's
+    municipality and by data_source. Cooperative administrators only.
+
+    Errors: 401 not_authenticated; 403 account_deactivated, not_admin.
+    """
+    return past_harvest_service.counts(db)
 
 
 @router.post("/users/{user_id}/process-deletion", response_model=UserStatusResponse)

@@ -4,7 +4,7 @@ import { sampleFarm } from '../data/sample-farm.js';
 import { sampleYield } from '../data/sample-yield.js';
 import { sampleExpenses } from '../data/sample-expenses.js';
 import { currentCycle, fieldLabel, formatPeso, formatPesoShort } from '../utils/farm.js';
-import { formatShortDate } from '../utils/dates.js';
+import { formatShortDate, philippineToday } from '../utils/dates.js';
 import { hasText, t } from '../i18n/i18n.js';
 
 /**
@@ -136,10 +136,10 @@ export function mountYieldPage(router) {
       const cx = x(times[i]);
       parts.push(svg('circle', { cx, cy: y(values[i]), r: 4.5, class: 'history-chart__dot' }));
       parts.push(svg('text', { x: cx, y: y(values[i]) - 10, 'text-anchor': 'middle', class: 'history-chart__value' }, `${formatTons(values[i])} t`));
-      parts.push(svg('text', { x: cx, y: CHART.height - 8, 'text-anchor': anchorFor(i), class: 'history-chart__axis' }, formatShortDate(new Date(r.created_at))));
+      parts.push(svg('text', { x: cx, y: CHART.height - 8, 'text-anchor': anchorFor(i), class: 'history-chart__axis' }, formatShortDate(philippineToday(new Date(r.created_at)))));
     });
     chart.replaceChildren(...parts);
-    chart.setAttribute('aria-label', t('yield.chartLabel', { points: rows.map((r) => t('yield.chartPoint', { date: formatShortDate(new Date(r.created_at)), tons: formatTons(r.predicted_total_t) })).join('; ') }));
+    chart.setAttribute('aria-label', t('yield.chartLabel', { points: rows.map((r) => t('yield.chartPoint', { date: formatShortDate(philippineToday(new Date(r.created_at))), tons: formatTons(r.predicted_total_t) })).join('; ') }));
   }
 
   function render() {
@@ -156,8 +156,8 @@ export function mountYieldPage(router) {
     view.querySelector('[data-per-ha]').textContent = `${estimate.predicted_yield_t_ha.toFixed(1)} t/ha`;
     view.querySelector('[data-expected-value]').textContent = estimate.expected_value_php == null ? '—' : formatPesoShort(estimate.expected_value_php);
     view.querySelector('[data-estimated-at]').textContent = t('yield.estimatedAt', {
-      date: formatShortDate(at),
-      time: at.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' }),
+      date: formatShortDate(philippineToday(at)),
+      time: at.toLocaleTimeString('en-PH', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit' }),
       ha: cycle.area_planted_ha,
       crop: cycle.crop_name.toLowerCase(),
     });

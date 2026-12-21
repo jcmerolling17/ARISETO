@@ -1692,6 +1692,16 @@
                 <svg class="setting-row__chevron" aria-hidden="true"><use href="#icon-chevron-right"/></svg>
               </a>
             </div>
+            <div class="setting-list" data-past-harvests hidden>
+              <a href="#/past-harvests" class="setting-row">
+                <svg class="setting-row__icon" aria-hidden="true"><use href="#icon-seeds"/></svg>
+                <span class="setting-row__text">
+                  <span class="setting-row__title" data-i18n="pastHarvest.row">Past harvests</span>
+                  <span class="setting-row__hint" data-i18n="pastHarvest.rowHint">Record harvests from before you used ARISETO</span>
+                </span>
+                <svg class="setting-row__chevron" aria-hidden="true"><use href="#icon-chevron-right"/></svg>
+              </a>
+            </div>
             <div class="app-empty" data-plots-empty hidden>
               <svg aria-hidden="true"><use href="#icon-pin"/></svg>
               <p data-i18n="h.no_plots_yet_set_up_your">No plots yet. Set up your farm to add your fields.</p>
@@ -2053,7 +2063,7 @@
           </form>
         </div>
       </section>
-      <!-- Terms & Conditions (text from ariseto-terms-and-privacy.pdf, word for word) -->
+      <!-- Terms & Conditions (text from ariseto-terms-and-privacy.pdf, word for word, plus the Phase 16 past-harvests paragraph) -->
       <section class="view view--app" data-view="terms" aria-labelledby="terms-title" hidden>
         <header class="app-header">
           <div class="app-header__row">
@@ -2069,7 +2079,7 @@
         <div class="app-body">
           <article class="card legal">
             <h2 id="terms-title" class="legal__title" tabindex="-1" data-route-focus data-i18n="h.terms_conditions">Terms &amp; Conditions</h2>
-            <p class="legal__updated"><strong data-i18n="h.last_updated">Last Updated:</strong> <span data-i18n="h.october_28_2026">October 28, 2026</span></p>
+            <p class="legal__updated"><strong data-i18n="h.last_updated">Last Updated:</strong> <span data-i18n="h.december_21_2026">December 21, 2026</span></p>
             <p class="legal__lang-note" role="note" data-i18n="legal.langNote">Kung may pagkakaiba sa salin, ang bersyong Ingles ang masusunod.</p>
             <p><span data-i18n="h.welcome_to">Welcome to</span> <strong>ARISETO</strong><span data-i18n="h.a_progressive_web_application_pwa_developed">, a Progressive Web Application (PWA) developed for small-scale farmers and farm owners of the Mindoro Progressive Multi-Purpose Cooperative (MPMPC) in Occidental Mindoro. By registering for or using ARISETO, you agree to these Terms &amp; Conditions.</span></p>
 
@@ -2110,6 +2120,8 @@
               <li data-i18n="h.you_may_submit_a_request_for">You may submit a request for account deletion at any time via your profile. Upon administrator processing, your personal details will be removed, while anonymized farm performance records are kept for cooperative reporting.</li>
             </ul>
 
+            <p data-i18n="legal.pastHarvests">Past harvests that members enter are used, without names, mobile numbers or member numbers, to train and test ARISETO's yield estimation. They are deleted together with the member's account.</p>
+
             <div class="legal__actions" data-legal-actions hidden>
               <button type="button" class="btn btn--gradient btn--block btn--rounded" data-legal-accept data-i18n="h.accept">Accept</button>
               <button type="button" class="btn btn--outline btn--block btn--rounded" data-legal-decline data-i18n="h.decline">Decline</button>
@@ -2117,7 +2129,7 @@
           </article>
         </div>
       </section>
-      <!-- Privacy Policy (text from ariseto-terms-and-privacy.pdf, word for word) -->
+      <!-- Privacy Policy (text from ariseto-terms-and-privacy.pdf, word for word, plus the Phase 16 past-harvests paragraph) -->
       <section class="view view--app" data-view="privacy" aria-labelledby="privacy-policy-title" hidden>
         <header class="app-header">
           <div class="app-header__row">
@@ -2133,7 +2145,7 @@
         <div class="app-body">
           <article class="card legal">
             <h2 id="privacy-policy-title" class="legal__title" tabindex="-1" data-route-focus data-i18n="h.privacy_policy">Privacy Policy</h2>
-            <p class="legal__updated"><strong data-i18n="h.last_updated">Last Updated:</strong> <span data-i18n="h.october_28_2026">October 28, 2026</span></p>
+            <p class="legal__updated"><strong data-i18n="h.last_updated">Last Updated:</strong> <span data-i18n="h.december_21_2026">December 21, 2026</span></p>
             <p class="legal__lang-note" role="note" data-i18n="legal.langNote">Kung may pagkakaiba sa salin, ang bersyong Ingles ang masusunod.</p>
             <p><span data-i18n="h.ariseto_respects_your_privacy_and_is">ARISETO respects your privacy and is committed to protecting your personal data in accordance with the</span> <strong data-i18n="h.data_privacy_act_of_2012_republic">Data Privacy Act of 2012 (Republic Act No. 10173)</strong> <span data-i18n="h.of_the_philippines">of the Philippines.</span></p>
 
@@ -2155,6 +2167,8 @@
               <li data-i18n="h.deliver_weather_forecasts_and_weather_sensitive">Deliver weather forecasts and weather-sensitive task alerts tailored to your barangay.</li>
               <li data-i18n="h.generate_aggregated_crop_health_and_yield">Generate aggregated crop health and yield summary reports for MPMPC administrators.</li>
             </ul>
+
+            <p data-i18n="legal.pastHarvests">Past harvests that members enter are used, without names, mobile numbers or member numbers, to train and test ARISETO's yield estimation. They are deleted together with the member's account.</p>
 
             <h3 data-i18n="h.3_location_data_handling">3. Location Data Handling</h3>
             <p>ARISETO <strong data-i18n="h.does_not">does not</strong> <span data-i18n="h.track_your_real_time_gps_location">track your real-time GPS location. The system uses only the center coordinates of your selected</span> <strong data-i18n="h.barangay_2">barangay</strong> <span data-i18n="h.to_retrieve_localized_weather_forecasts">to retrieve localized weather forecasts.</span></p>
@@ -2528,6 +2542,250 @@
         </template>
       </section>
 
+      <!-- Past Harvests (Phase 16; farm owners only; GET /farms/{farm_id}/past-harvests) -->
+      <section class="view view--app" data-view="past-harvests" aria-labelledby="past-harvests-title" hidden>
+        <header class="app-header">
+          <div class="app-header__row">
+            <a href="#/profile" class="app-header__back" aria-label="Back to profile" data-i18n-attr="aria-label:h.back_to_profile">
+              <svg aria-hidden="true"><use href="#icon-back"/></svg>
+            </a>
+            <div class="app-header__text">
+              <h1 id="past-harvests-title" class="app-header__title" tabindex="-1" data-route-focus data-i18n="pastHarvest.title">Past Harvests</h1>
+              <p class="app-header__subtitle" data-i18n="pastHarvest.subtitle">Harvests from earlier seasons help ARISETO learn.</p>
+            </div>
+          </div>
+          <div class="picker-row" data-farm-row hidden>
+            <label class="field-picker">
+              <span class="field-picker__label" data-i18n="pastHarvest.farm">Farm</span>
+              <select class="field-picker__select" data-farm-picker></select>
+            </label>
+          </div>
+        </header>
+
+        <div class="app-body">
+          <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+
+          <div class="app-stack" data-content hidden>
+            <button type="button" class="btn btn--gradient btn--block btn--rounded" data-add>
+              <span class="btn__label" data-i18n="pastHarvest.add">Add past harvest</span>
+            </button>
+            <div class="app-empty" data-empty hidden>
+              <svg aria-hidden="true"><use href="#icon-seeds"/></svg>
+              <p data-i18n="pastHarvest.empty">No past harvests yet.</p>
+            </div>
+            <ul class="field-list" data-list></ul>
+          </div>
+        </div>
+
+        <template data-card-tpl>
+          <li class="field-card past-card">
+            <svg class="field-card__crop" aria-hidden="true"><use data-crop-icon href=""/></svg>
+            <div class="field-card__body">
+              <div class="field-card__head">
+                <h2 class="field-card__name" data-name></h2>
+                <div class="field-card__actions">
+                  <button type="button" class="field-card__icon-btn" data-edit>
+                    <svg aria-hidden="true"><use href="#icon-pencil"/></svg>
+                  </button>
+                  <button type="button" class="field-card__icon-btn" data-remove>
+                    <svg aria-hidden="true"><use href="#icon-trash"/></svg>
+                  </button>
+                </div>
+              </div>
+              <p class="past-card__months" data-months></p>
+              <p class="past-card__amount" data-amount></p>
+              <p class="past-card__foot"><strong data-yield></strong><span class="past-card__source" data-source></span></p>
+            </div>
+          </li>
+        </template>
+
+        <dialog class="admin-dialog" data-notice-dialog aria-labelledby="past-notice-title">
+          <form method="dialog" class="admin-dialog__body">
+            <h2 id="past-notice-title" class="admin-dialog__title" data-i18n="pastHarvest.noticeTitle">Before you start</h2>
+            <p class="admin-dialog__text" data-i18n="pastHarvest.noticeText">Your past harvests help ARISETO learn to estimate yields for MPMPC farmers. They are used without your name, mobile number or member number.</p>
+            <div class="admin-dialog__actions admin-dialog__actions--stack">
+              <button type="submit" value="confirm" class="btn btn--gradient btn--block btn--rounded" data-i18n="h.continue">Continue</button>
+              <button type="submit" value="cancel" class="link-plain" data-i18n="h.cancel_and_go_back">Cancel and go back</button>
+            </div>
+          </form>
+        </dialog>
+
+        <dialog class="admin-dialog" data-delete-dialog aria-labelledby="past-delete-text">
+          <form method="dialog" class="admin-dialog__body">
+            <p id="past-delete-text" class="admin-dialog__text" data-dialog-text></p>
+            <div class="admin-dialog__actions admin-dialog__actions--stack">
+              <button type="submit" value="confirm" class="btn btn--solid btn--block btn--rounded admin-dialog__confirm" data-i18n="h.delete">Delete</button>
+              <button type="submit" value="cancel" class="link-plain" autofocus data-i18n="h.cancel_and_go_back">Cancel and go back</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+
+      <!-- Add or edit a past harvest (POST /farms/{farm_id}/past-harvests, PATCH /past-harvests/{id}) -->
+      <section class="view view--app" data-view="past-harvest-form" aria-labelledby="past-harvest-form-title" hidden>
+        <header class="app-header">
+          <div class="app-header__row">
+            <a href="#/past-harvests" class="app-header__back" aria-label="Back" data-i18n-attr="aria-label:h.back">
+              <svg aria-hidden="true"><use href="#icon-back"/></svg>
+            </a>
+            <div class="app-header__text">
+              <h1 id="past-harvest-form-title" class="app-header__title" tabindex="-1" data-route-focus data-form-title>Add Past Harvest</h1>
+            </div>
+          </div>
+        </header>
+
+        <div class="app-body">
+          <p class="form__status" role="status" aria-live="polite" data-load-status></p>
+
+          <form id="past-harvest-form" class="form app-form" novalidate hidden>
+            <div class="field">
+              <label for="past-field" class="field__label field__label--icon">
+                <svg aria-hidden="true"><use href="#icon-pin"/></svg><span data-i18n="h.field">Field</span>
+              </label>
+              <select id="past-field" name="field_id" class="input select" aria-describedby="past-field-error" required></select>
+              <p id="past-field-error" class="field__error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="past-crop" class="field__label field__label--icon">
+                <svg aria-hidden="true"><use href="#icon-seeds"/></svg><span data-i18n="h.crop">Crop</span>
+              </label>
+              <select id="past-crop" name="crop_id" class="input select" aria-describedby="past-crop-error" required></select>
+              <p id="past-crop-error" class="field__error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="past-variety" class="field__label field__label--icon">
+                <svg aria-hidden="true"><use href="#icon-tag"/></svg><span data-i18n="h.variety">Variety</span>
+              </label>
+              <select id="past-variety" name="variety_id" class="input select" aria-describedby="past-variety-error" required></select>
+              <p id="past-variety-error" class="field__error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="past-area" class="field__label field__label--icon">
+                <svg aria-hidden="true"><use href="#icon-chart"/></svg><span data-i18n="pastHarvest.area">Area planted (ha)</span>
+              </label>
+              <input id="past-area" name="area_planted_ha" class="input" type="text" inputmode="decimal"
+                     autocomplete="off" aria-describedby="past-area-error" required>
+              <p id="past-area-error" class="field__error" aria-live="polite"></p>
+            </div>
+
+            <div class="field" role="group" aria-labelledby="past-planted-label">
+              <p id="past-planted-label" class="field__label field__label--icon">
+                <svg aria-hidden="true"><use href="#icon-calendar"/></svg><span data-i18n="pastHarvest.plantingMonth">Planting month</span>
+              </p>
+              <div class="field-row month-row">
+                <select id="past-planted-month" name="planted_month" class="input select" aria-label="Month" data-i18n-attr="aria-label:pastHarvest.month" aria-describedby="past-planted-month-error" required></select>
+                <select id="past-planted-year" name="planted_year" class="input select" aria-label="Year" data-i18n-attr="aria-label:pastHarvest.year" aria-describedby="past-planted-month-error" required></select>
+              </div>
+              <p id="past-planted-month-error" class="field__error" aria-live="polite"></p>
+            </div>
+
+            <div class="field" role="group" aria-labelledby="past-harvested-label">
+              <p id="past-harvested-label" class="field__label field__label--icon">
+                <svg aria-hidden="true"><use href="#icon-calendar"/></svg><span data-i18n="pastHarvest.harvestMonth">Harvest month</span>
+              </p>
+              <div class="field-row month-row">
+                <select id="past-harvested-month" name="harvested_month" class="input select" aria-label="Month" data-i18n-attr="aria-label:pastHarvest.month" aria-describedby="past-harvested-month-error" required></select>
+                <select id="past-harvested-year" name="harvested_year" class="input select" aria-label="Year" data-i18n-attr="aria-label:pastHarvest.year" aria-describedby="past-harvested-month-error" required></select>
+              </div>
+              <p id="past-harvested-month-error" class="field__error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="past-amount" class="field__label field__label--icon">
+                <svg aria-hidden="true"><use href="#icon-chart"/></svg><span data-i18n="pastHarvest.amount">Harvest amount</span>
+              </label>
+              <div class="qty-input qty-input--wide">
+                <input id="past-amount" name="amount" class="input" type="text" inputmode="decimal"
+                       autocomplete="off" aria-describedby="past-amount-hint past-amount-error" required>
+                <select name="amount_unit" class="input select qty-input__unit" aria-label="Unit" data-i18n-attr="aria-label:h.unit">
+                  <option value="kg" data-i18n="unit.kg">kg</option>
+                  <option value="sack" data-i18n="pastHarvest.sacks">Sacks</option>
+                </select>
+              </div>
+              <p id="past-amount-hint" class="field__hint" data-i18n="pastHarvest.amountHint">If you harvested more than once, add up all the harvests.</p>
+              <p id="past-amount-error" class="field__error" aria-live="polite"></p>
+            </div>
+
+            <div class="field" data-sack-field hidden>
+              <label for="past-kg-per-sack" class="field__label field__label--icon">
+                <svg aria-hidden="true"><use href="#icon-chart"/></svg><span data-i18n="pastHarvest.kgPerSack">kg per sack</span>
+              </label>
+              <input id="past-kg-per-sack" name="kg_per_sack" class="input" type="text" inputmode="decimal"
+                     autocomplete="off" aria-describedby="past-total past-kg-per-sack-error">
+              <p id="past-total" class="field__hint past-total" aria-live="polite" data-total></p>
+              <p id="past-kg-per-sack-error" class="field__error" aria-live="polite"></p>
+            </div>
+
+            <fieldset class="field crop-picker" aria-describedby="past-source-error">
+              <legend class="field__label field__label--icon" data-i18n="pastHarvest.howSure">How sure are you?</legend>
+              <div class="crop-picker__options source-options">
+                <label class="crop-option">
+                  <input class="crop-option__input" type="radio" name="data_source" value="written_record">
+                  <svg class="crop-option__icon" aria-hidden="true"><use href="#icon-note"/></svg>
+                  <span class="source-options__label" data-i18n="pastHarvest.fromRecord">From a written record</span>
+                </label>
+                <label class="crop-option">
+                  <input class="crop-option__input" type="radio" name="data_source" value="memory">
+                  <svg class="crop-option__icon" aria-hidden="true"><use href="#icon-user"/></svg>
+                  <span class="source-options__label" data-i18n="pastHarvest.fromMemory">Estimated from memory</span>
+                </label>
+              </div>
+              <p id="past-source-error" class="field__error" aria-live="polite" data-source-error></p>
+            </fieldset>
+
+            <div class="field">
+              <label for="past-bags" class="field__label field__label--icon">
+                <svg aria-hidden="true"><use href="#icon-fertilizer"/></svg><span data-i18n="pastHarvest.bags">Fertilizer bags used (50 kg, optional)</span>
+              </label>
+              <input id="past-bags" name="fertilizer_bags" class="input" type="text" inputmode="numeric"
+                     autocomplete="off" aria-describedby="past-bags-error">
+              <p id="past-bags-error" class="field__error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="past-cost" class="field__label field__label--icon">
+                <svg aria-hidden="true"><use href="#icon-wallet"/></svg><span data-i18n="pastHarvest.cost">Total production cost (optional)</span>
+              </label>
+              <input id="past-cost" name="total_cost_php" class="input" type="text" inputmode="decimal"
+                     autocomplete="off" placeholder="₱" aria-describedby="past-cost-hint past-cost-error">
+              <p id="past-cost-hint" class="field__hint" data-i18n="pastHarvest.costHint">Seeds, fertilizer, labor, fuel and others</p>
+              <p id="past-cost-error" class="field__error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="past-notes" class="field__label field__label--icon">
+                <svg aria-hidden="true"><use href="#icon-note"/></svg><span data-i18n="pastHarvest.notes">Notes (optional)</span>
+              </label>
+              <textarea id="past-notes" name="notes" class="input past-notes" rows="3" maxlength="500"></textarea>
+            </div>
+
+            <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+
+            <div class="form__end app-form__end">
+              <button type="submit" class="btn btn--gradient btn--block btn--rounded">
+                <span class="btn__label" data-i18n="pastHarvest.save">Save past harvest</span>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="link-plain" data-cancel data-i18n="h.cancel_and_go_back">Cancel and go back</button>
+            </div>
+          </form>
+        </div>
+
+        <dialog class="admin-dialog" data-warning-dialog aria-labelledby="past-warning-title">
+          <form method="dialog" class="admin-dialog__body">
+            <h2 id="past-warning-title" class="admin-dialog__title" data-i18n="pastHarvest.warn.title">Please check before saving</h2>
+            <ul class="past-warnings" data-warning-list></ul>
+            <div class="admin-dialog__actions admin-dialog__actions--stack">
+              <button type="submit" value="cancel" class="btn btn--gradient btn--block btn--rounded" data-i18n="pastHarvest.goBack">Go back and edit</button>
+              <button type="submit" value="confirm" class="btn btn--outline btn--block btn--rounded" data-i18n="pastHarvest.saveAnyway">Save anyway</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+
       <!-- Farm report (DFD 7.5): the farm owner's season report -->
       <section class="view view--app" data-view="farm-report" aria-labelledby="farm-report-title" hidden>
         <header class="app-header">
@@ -2782,6 +3040,30 @@
             <h2 id="diseases-title" class="section-title">Diseases found</h2>
             <ul class="admin-disease-list" data-disease-list></ul>
             <p class="admin-table__empty" data-disease-empty hidden>No diseased scans in this season.</p>
+          </section>
+
+          <section class="admin-section" aria-labelledby="past-harvest-records-title" data-past-section>
+            <h2 id="past-harvest-records-title" class="section-title">Past harvest records</h2>
+            <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+            <div class="admin-stat admin-stat--active">
+              <p class="admin-stat__label"><svg aria-hidden="true"><use href="#icon-seeds"/></svg>Total records</p>
+              <p class="admin-stat__value" data-past-total>–</p>
+            </div>
+            <p class="admin-table__empty" data-past-empty hidden>No past harvest records yet.</p>
+            <div class="past-groups" data-past-groups hidden>
+              <div>
+                <h3 class="past-groups__title">By crop</h3>
+                <ul class="admin-disease-list" data-past="by_crop"></ul>
+              </div>
+              <div>
+                <h3 class="past-groups__title">By municipality</h3>
+                <ul class="admin-disease-list" data-past="by_municipality"></ul>
+              </div>
+              <div>
+                <h3 class="past-groups__title">By source (written record or memory)</h3>
+                <ul class="admin-disease-list" data-past="by_data_source"></ul>
+              </div>
+            </div>
           </section>
         </div>
       </section>

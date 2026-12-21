@@ -1,9 +1,11 @@
 """Season rules (Section 4, Table 17) and Philippine 'today'."""
 
+import logging
 from datetime import UTC, date, datetime
 
 import pytest
 
+from app.cli import LOG_FORMAT, PhilippineTimeFormatter
 from app.core.seasons import cycle_season_year, philippine_today, season_of
 from app.models.enums import CropSeason
 
@@ -47,3 +49,12 @@ def test_philippine_today_is_ahead_of_utc_late_in_the_evening() -> None:
     # 16:30 UTC on Dec 31 is 00:30 on Jan 1 in the Philippines.
     assert philippine_today(datetime(2026, 12, 31, 16, 30, tzinfo=UTC)) == date(2027, 1, 1)
     assert philippine_today(datetime(2026, 12, 31, 15, 59, tzinfo=UTC)) == date(2026, 12, 31)
+
+
+def test_log_times_are_philippine_time() -> None:
+    record = logging.makeLogRecord({"msg": "fetched", "levelname": "INFO"})
+    record.created = datetime(2026, 12, 31, 16, 30, tzinfo=UTC).timestamp()
+    record.msecs = 0
+    assert PhilippineTimeFormatter(LOG_FORMAT).format(record) == (
+        "2027-01-01 00:30:00,000 INFO fetched"
+    )

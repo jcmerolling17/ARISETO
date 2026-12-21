@@ -436,6 +436,45 @@ export const harvests = {
   },
 };
 
+export const pastHarvests = {
+  /**
+   * Harvests from before the farm used ARISETO, latest harvest month first (farm owners only):
+   * 200 [{ past_harvest_id, field_id, field_name, crop_id, crop_name, variety_id and
+   *        variety_name (null when other or not sure), area_planted_ha, planted_month and
+   *        harvested_month ('YYYY-MM'), season, season_year, amount, amount_unit, kg_per_sack,
+   *        quantity_kg, yield_t_ha, data_source, fertilizer_bags, total_cost_php, notes,
+   *        recorded_by_me }]
+   * 403 not_farm_member | not_farm_owner
+   */
+  list(farmId) {
+    return request(`/farms/${encodeURIComponent(farmId)}/past-harvests`);
+  },
+
+  /**
+   * payload: { field_id, crop_id, variety_id, area_planted_ha, planted_month, harvested_month,
+   *   amount, amount_unit ('kg' | 'sack'), kg_per_sack (sacks only), data_source
+   *   ('written_record' | 'memory'), fertilizer_bags, total_cost_php, notes, confirm }
+   * 201 the record. 403 not_farm_member | not_farm_owner; 409 confirm_warnings with
+   * detail.warnings (send again with confirm true to save anyway); 422 field_not_in_farm |
+   * crop_not_found | variety_not_found | area_exceeds_field | month_out_of_range |
+   * harvest_in_future | harvest_not_after_planting | months_too_far_apart |
+   * kg_per_sack_required | kg_per_sack_not_allowed | kg_per_sack_out_of_range
+   */
+  create(farmId, payload) {
+    return request(`/farms/${encodeURIComponent(farmId)}/past-harvests`, { method: 'POST', body: payload });
+  },
+
+  /** The whole record, as for create. 200 the record; also 404 past_harvest_not_found */
+  update(pastHarvestId, payload) {
+    return request(`/past-harvests/${encodeURIComponent(pastHarvestId)}`, { method: 'PATCH', body: payload });
+  },
+
+  /** 204. 403 not_farm_owner; 404 past_harvest_not_found */
+  remove(pastHarvestId) {
+    return request(`/past-harvests/${encodeURIComponent(pastHarvestId)}`, { method: 'DELETE' });
+  },
+};
+
 export const activities = {
   /**
    * filters: { status, from, to } (dates YYYY-MM-DD; a task matches when any day of its range
@@ -702,7 +741,8 @@ export const admin = {
 
   /**
    * Process a deletion request: deactivates the account and removes its personal details;
-   * farm records stay. Processing again changes nothing.
+   * farm records stay, but the past harvests they recorded are deleted. Processing again
+   * changes nothing.
    * 200 { user_id, account_status: 'deactivated' }
    * 403 not_admin; 404 user_not_found;
    * 409 no_deletion_request | cannot_deactivate_self | last_active_admin
@@ -720,5 +760,14 @@ export const admin = {
    */
   cooperativeReport(filters) {
     return request(`/admin/reports/cooperative${queryString(filters)}`);
+  },
+
+  /**
+   * All-time counts of past-harvest records:
+   * 200 { total, by_crop, by_municipality, by_data_source }, each a list of { name, count }
+   * 403 not_admin
+   */
+  pastHarvestCounts() {
+    return request('/admin/past-harvests/counts');
   },
 };

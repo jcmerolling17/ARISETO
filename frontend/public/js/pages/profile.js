@@ -97,6 +97,7 @@ export function mountProfilePage(router) {
       rememberUser(user);
       renderUser(user);
       renderPlots(farm, fields ?? []);
+      view.querySelector('[data-past-harvests]').hidden = !(farmList ?? []).some((f) => f.role_on_farm === 'owner');
     } catch (err) {
       if (id !== requestId || (err instanceof ApiError && err.sessionEnded)) return;
       setStatus(view, MESSAGES.loadFailed, 'error');
